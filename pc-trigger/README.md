@@ -41,6 +41,8 @@ completion; the launcher also checks `lsusb`/`orchard devices` after rebinding.
 
 This is **experimental**. An xHCI host controller generates USB tokens itself;
 unlike the RP2350 PIO implementation it cannot freely send every raw token that
-the `usbliter8` research uses. The first phone test must show whether a short
-Setup Stage TRB with a 4-byte transfer length is emitted and accepted. Do not
-erase iOS until the pwned-DFU gate is observed and recorded.
+the `usbliter8` research uses. In this build the T8030 `reset_dma_buf` raw OUT
+step is left as a no-op; the short Setup Stage path and all other T8030 setup
+bursts are present. The first phone test must show whether a short Setup Stage
+TRB with a 4-byte transfer length is emitted and accepted. Do not erase iOS
+until the pwned-DFU gate is observed and recorded.

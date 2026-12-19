@@ -28,7 +28,7 @@ jobs:
         run: |
           python3 -m py_compile launcher/se2020.py launcher/gates.py launcher/state.py
           bash scripts/package-release.sh
-          sha256sum -c dist/*.sha256
+          (cd dist && sha256sum -c *.sha256)
 
   # The actual physical-phone gates are not run here: GitHub has no iPhone SE
   # 2020 attached. They are recorded by the user's launcher on Wimbledon.

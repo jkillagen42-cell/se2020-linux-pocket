@@ -14,7 +14,7 @@ Legend:
 | --- | --- | --- |
 | Repository scaffold, docs and packaging | HOST DEV COMPLETE | Source archive and checksums are produced on the host. |
 | Zorin 18.2 dependency setup | HOST DEV COMPLETE | `host/setup-wimbledon.sh`; no phone writes. |
-| PC-only xHCI trigger source and unit tests | HOST DEV COMPLETE | Compile/unit tests only; the hardware trigger remains a phone test. |
+| PC-only xHCI trigger source and unit tests | HOST DEV COMPLETE | Compile/unit tests only; the T8030 `reset_dma_buf` raw OUT step is currently a no-op over xHCI, and the hardware trigger remains a phone test. |
 | Launcher menu and gating logic | HOST DEV COMPLETE | The install action refuses to run without recorded gate results. |
 | XFCE + Onboard rootfs configuration | HOST DEV COMPLETE | Files are staged for installation; not yet tested on the phone. |
 | Recovery scripts and instructions | HOST DEV COMPLETE | Instructions only; restore/recovery is a phone test. |
