@@ -34,6 +34,8 @@ static void test_layout(void)
 
 static void test_payload_sizes(void)
 {
+    fprintf(stderr, "t8030 payload sizes: shellcode=%zu handler=%zu\n",
+            sizeof(shellcode_t8030), sizeof(handler_t8030));
     assert(sizeof(shellcode_t8030) == 1136u);
     assert(sizeof(handler_t8030) == 148u);
 }
