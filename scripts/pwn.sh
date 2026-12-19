@@ -9,13 +9,15 @@ need_cmd sudo
 
 serial_text() {
     if command -v lsusb >/dev/null 2>&1; then
-        lsusb -v -d 05ac:1227 2>/dev/null || sudo -n lsusb -v -d 05ac:1227 2>/dev/null || true
+        lsusb -v -d 05ac:1227 2>/dev/null || sudo lsusb -v -d 05ac:1227 2>/dev/null || true
     fi
 }
 
 serial_is_pwnd() {
-    serial_text | grep -aq 'CPID:8030' &&
-        serial_text | grep -aq 'PWND:\[usbliter8\]'
+    local text
+    text=$(serial_text)
+    grep -aq 'CPID:8030' <<< "$text" &&
+        grep -aq 'PWND:\[usbliter8\]' <<< "$text"
 }
 
 wait_for_pwnd() {

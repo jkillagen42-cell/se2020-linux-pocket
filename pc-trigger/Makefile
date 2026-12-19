@@ -19,7 +19,7 @@ clean:
 
 # This is a host-only unit test of the transport payload builder. It does not
 # require a phone or a loaded module.
-test:
+test: module
 	$(CC) -std=gnu11 -Wall -Wextra -I. -o test_payloads tests/test_t8030.c
 	./test_payloads
 	rm -f test_payloads
