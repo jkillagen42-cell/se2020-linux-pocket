@@ -32,8 +32,7 @@ If the PC-only trigger does not pwn the phone, stop. Do not erase anything.
 ```sh
 git clone https://github.com/jkillagen42-cell/se2020-linux-pocket.git
 cd se2020-linux-pocket
-host/setup-wimbledon.sh
-host/install-launcher.sh
+bash host/setup-wimbledon.sh
 se2020-linux
 ```
 

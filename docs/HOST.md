@@ -12,8 +12,8 @@ Expected host:
 ## Setup
 
 ```sh
-host/setup-wimbledon.sh
-host/doctor.sh
+bash host/setup-wimbledon.sh
+bash host/doctor.sh
 ```
 
 `setup-wimbledon.sh` installs the host packages and the latest pinned Orchard

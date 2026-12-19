@@ -353,7 +353,7 @@ static int host_xfer_add(u32 d0, u32 d1, u32 d2, u32 d3)
     trb->field[0] = d0;
     trb->field[1] = d1;
     trb->field[2] = d2;
-    trb->field[3] = d3;
+    trb->field[3] = d3 | TRB_CYCLE;
     return 0;
 }
 

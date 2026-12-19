@@ -60,6 +60,8 @@ fi
 say "Orchard tools version: $(orchard --version 2>/dev/null || true)"
 
 say "Installing the simple launcher entry"
-"$ROOT/host/install-launcher.sh"
+chmod +x "$ROOT"/scripts/*.sh "$ROOT"/host/*.sh \
+    "$ROOT"/launcher/se2020-linux "$ROOT"/launcher/se2020.py
+bash "$ROOT/host/install-launcher.sh"
 
 say "Host setup complete. Run host/doctor.sh next. No phone storage was touched."
