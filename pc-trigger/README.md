@@ -32,8 +32,8 @@ on exit; it never writes to flash.
 
 - `mode=0`: raw short Setup Stage TRBs, matching the Pico's PIO sequence.
 - `mode=1`: the same sequence with a status-stage TRB after each short setup.
-- `mode=2`: diagnostic only: address the device, send no short setup and report
-  whether the controller accepted a 4-byte Setup Stage TRB.
+- `mode=2`: diagnostic only: address the device and report the selected port
+  and speed; send no short setup.
 
 Result values are `1` (pwned), `2` (already pwned), `0` (not pwned) and negative
 errors. The pwned verification in this first build is based on the controller's

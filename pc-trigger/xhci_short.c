@@ -412,9 +412,10 @@ static int host_setup8(struct se2020_usb *usb, const void *setup)
 static int host_control(struct se2020_usb *usb, const void *setup, void *data,
                         size_t len, bool data_in)
 {
-    struct xhci_short_host *h = (struct xhci_short_host *)usb;
     u32 setup_dw[2] = { 0, 0 };
     int ret;
+
+    (void)usb;
 
     if (len) {
         if (!data || data_in)
