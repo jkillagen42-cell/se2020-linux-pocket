@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=iPhone SE 2020 Linux
+Comment=Build and test the iPhone SE 2020 Linux pocket computer
+Exec=se2020-linux
+Icon=computer
+Terminal=true
+Categories=Development;Utility;

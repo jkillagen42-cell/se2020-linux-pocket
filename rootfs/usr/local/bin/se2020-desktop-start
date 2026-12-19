@@ -1,0 +1,13 @@
+#!/bin/sh
+# Start the XFCE desktop on the console. A session bus is required by Onboard.
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Log in as tablet (or use doas -u tablet) before starting the desktop." >&2
+    exit 1
+fi
+export DISPLAY=:0
+if [ -e /tmp/.X11-unix/X0 ]; then
+    exec dbus-run-session -- startxfce4
+else
+    # startx runs ~/.xinitrc, which starts XFCE with a session bus.
+    exec startx
+fi

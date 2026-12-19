@@ -1,0 +1,21 @@
+#!/bin/sh
+# Wi-Fi helper for the installed Linux system. Orchard Minimal Alpine uses iwd.
+# Usage: se2020-wifi scan | connect "SSID" | status
+set -eu
+case "${1:-}" in
+  scan)
+    exec iwctl station wlan0 scan
+    ;;
+  connect)
+    [ $# -ge 2 ] || { echo 'usage: se2020-wifi connect "SSID"' >&2; exit 2; }
+    exec iwctl station wlan0 connect "$2"
+    ;;
+  status)
+    iwctl station list
+    iwctl station wlan0 show
+    ;;
+  *)
+    echo "usage: se2020-wifi scan | connect \"SSID\" | status" >&2
+    exit 2
+    ;;
+esac

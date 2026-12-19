@@ -1,0 +1,264 @@
+"""Simple action launcher for the iPhone SE 2020 Linux pocket computer.
+
+This is not a compatibility checker. It displays the physical-phone gate results
+and runs the build, pwn, RAM, disk-file, install and recovery scripts.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from typing import Iterable, Sequence
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gates import (  # noqa: E402
+    GATES,
+    GateError,
+    PHONE_GATE_ORDER,
+    install_blockers,
+    install_ready,
+    next_gate,
+    status_rows,
+)
+from state import (  # noqa: E402
+    StateError,
+    load,
+    record,
+    summarize,
+)
+
+
+def _run(script: str, args: Sequence[str] = ()) -> int:
+    path = ROOT / script
+    if not path.exists():
+        print(f"Missing script: {path}", file=sys.stderr)
+        return 127
+    if not os.access(path, os.X_OK):
+        # A fresh checkout may not retain executable bits on every filesystem.
+        if path.suffix == ".py":
+            return subprocess.call([sys.executable, str(path), *args])
+        return subprocess.call(["bash", str(path), *args])
+    print(f"\n$ {path} {' '.join(args)}".rstrip())
+    return subprocess.call([str(path), *args])
+
+
+def _run_with_sudo(script: str, args: Sequence[str] = ()) -> int:
+    path = ROOT / script
+    if not path.exists():
+        print(f"Missing script: {path}", file=sys.stderr)
+        return 127
+    return subprocess.call(["sudo", str(path), *args])
+
+
+def show_status() -> None:
+    try:
+        gates = load(ROOT)
+    except StateError as exc:
+        print(exc, file=sys.stderr)
+        return
+    print(summarize(gates))
+    blockers = install_blockers(gates)
+    if blockers:
+        print("PHONE TEST REQUIRED: " + ", ".join(blockers))
+    else:
+        print("All install gates passed. The install still erases iOS.")
+    next_name = next_gate(gates)
+    if next_name:
+        print(f"Next phone action: {next_name} — {GATES[next_name].phone_test}")
+    print("\nHost-only development is separate from these phone results.")
+
+
+def _print_menu() -> None:
+    print(
+        """
+iPhone SE 2020 Linux pocket computer — Wimbledon
+--------------------------------------------------
+ 1  Host doctor (no phone)
+ 2  Pwn DFU through the PC trigger (phone)
+ 3  RAM hardware-check (phone; read-only)
+ 4  Disk-file desktop test (phone; no internal erase)
+ 5  Install to internal storage (DESTRUCTIVE: ERASES iOS)
+ 6  Launch installed Linux (phone)
+ 7  Provision XFCE + Onboard after Linux boots
+ 8  Collect logs
+ 9  Record a phone test result
+10  Recovery menu
+11  Show status
+ 0  Quit
+
+Items marked (phone) require the physical iPhone SE 2020.
+The install action is gated until the pwned-DFU, RAM and disk-file tests pass.
+"""
+    )
+
+
+def record_interactive() -> None:
+    gates = load(ROOT)
+    print("Phone gates:")
+    for index, name in enumerate(PHONE_GATE_ORDER, 1):
+        state = gates.get(name, {}).get("status", "missing")
+        print(f"  {index:2}  {name:18} {state}")
+    choice = input("Gate number or name: ").strip()
+    if choice.isdigit() and 1 <= int(choice) <= len(PHONE_GATE_ORDER):
+        name = PHONE_GATE_ORDER[int(choice) - 1]
+    else:
+        name = choice
+    if name not in GATES:
+        print("Unknown gate.", file=sys.stderr)
+        return
+    status = input("pass or fail: ").strip().lower()
+    note = input("Observation (optional): ").strip()
+    try:
+        record(name, status, note, ROOT)
+    except GateError as exc:
+        print(f"Record rejected: {exc}", file=sys.stderr)
+        return
+    print(f"Recorded {name}: {status}")
+
+
+def recovery_menu() -> None:
+    while True:
+        print(
+            """
+Recovery
+--------
+ 1  Restore latest signed iOS (erases Linux; phone)
+ 2  Reinstall Linux root filesystem (phone)
+ 3  Print recovery instructions
+ 0  Back
+"""
+        )
+        choice = input("> ").strip()
+        if choice == "1":
+            _run("scripts/recover-ios.sh")
+        elif choice == "2":
+            _run("scripts/recover-linux.sh")
+        elif choice == "3":
+            print(f"\nOpen {ROOT / 'docs/RECOVERY.md'}")
+        elif choice == "0":
+            return
+        else:
+            print("Unknown choice.")
+
+
+def menu() -> int:
+    while True:
+        _print_menu()
+        choice = input("Choose: ").strip()
+        if choice == "0":
+            return 0
+        if choice == "1":
+            _run("host/doctor.sh")
+        elif choice == "2":
+            _run("scripts/pwn.sh")
+        elif choice == "3":
+            _run("scripts/ram-test.sh")
+        elif choice == "4":
+            _run("scripts/disk-test.sh")
+        elif choice == "5":
+            _run("scripts/install-internal.sh")
+        elif choice == "6":
+            _run("scripts/launch.sh")
+        elif choice == "7":
+            _run("scripts/provision-desktop.sh")
+        elif choice == "8":
+            _run("scripts/collect-logs.sh")
+        elif choice == "9":
+            record_interactive()
+        elif choice == "10":
+            recovery_menu()
+        elif choice == "11":
+            show_status()
+        else:
+            print("Unknown choice.")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="se2020-linux",
+        description="iPhone SE 2020 Linux pocket computer — action launcher",
+    )
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("menu", help="open the action menu")
+    sub.add_parser("status", help="show physical-phone gate status")
+    status_json = sub.add_parser("status-json", help="print gate status as JSON")
+    status_json.add_argument("--results", action="store_true", help="include recorded results")
+    rec = sub.add_parser("record", help="record a physical-phone gate result")
+    rec.add_argument("gate")
+    rec.add_argument("status", choices=["pass", "fail"])
+    rec.add_argument("note", nargs="?", default="")
+    sub.add_parser("require-install", help="exit 0 only when install gates pass")
+    require_gate = sub.add_parser("require-gate", help="exit 0 only when one gate passed")
+    require_gate.add_argument("gate")
+    sub.add_parser("next", help="show the next phone gate")
+    sub.add_parser("doctor", help="run the Wimbledon host doctor")
+    sub.add_parser("clear-state", help="clear recorded phone results")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command in (None, "menu"):
+        return menu()
+    if args.command == "status":
+        show_status()
+        return 0
+    if args.command == "status-json":
+        gates = load(ROOT)
+        rows = status_rows(gates)
+        if args.results:
+            print(json.dumps({"gates": gates, "status": rows}, indent=2, sort_keys=True))
+        else:
+            print(json.dumps(rows, indent=2, sort_keys=True))
+        return 0
+    if args.command == "record":
+        try:
+            record(args.gate, args.status, args.note, ROOT)
+        except GateError as exc:
+            print(f"Record rejected: {exc}", file=sys.stderr)
+            return 2
+        print(f"Recorded {args.gate}: {args.status}")
+        return 0
+    if args.command == "require-install":
+        gates = load(ROOT)
+        if install_ready(gates):
+            return 0
+        print("Install gated: " + ", ".join(install_blockers(gates)), file=sys.stderr)
+        return 2
+    if args.command == "require-gate":
+        from gates import passed
+
+        gates = load(ROOT)
+        if passed(gates, args.gate):
+            return 0
+        print(f"Gate not passed: {args.gate}", file=sys.stderr)
+        return 2
+    if args.command == "next":
+        gates = load(ROOT)
+        name = next_gate(gates)
+        if name is None:
+            print("No further phone gate is currently available.")
+            return 0
+        print(name)
+        print(GATES[name].phone_test)
+        return 0
+    if args.command == "doctor":
+        return _run("host/doctor.sh")
+    if args.command == "clear-state":
+        from state import clear
+        clear(ROOT)
+        print("Cleared state/results.json")
+        return 0
+    parser.error("unknown command")
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

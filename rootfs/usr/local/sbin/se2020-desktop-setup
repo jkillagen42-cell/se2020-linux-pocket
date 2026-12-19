@@ -1,0 +1,40 @@
+#!/bin/sh
+# Run on the phone after the Linux system is booted.
+# Installs a small X11/XFCE desktop with the Onboard touch keyboard and copies
+# the repository's rootfs configuration. No network setup or boot changes here.
+set -eu
+
+MODE=${1:-install}
+case "$MODE" in
+  install)
+    if [ "$(id -u)" -eq 0 ]; then
+        apk add xorg-server xinit xf86-input-libinput xf86-video-fbdev \
+            xf86-video-modesetting xfce4 xfce4-terminal thunar onboard \
+            dbus eudev ttf-dejavu xfce4-screenshooter
+    else
+        doas apk add xorg-server xinit xf86-input-libinput xf86-video-fbdev \
+            xf86-video-modesetting xfce4 xfce4-terminal thunar onboard \
+            dbus eudev ttf-dejavu xfce4-screenshooter
+    fi
+    echo "Desktop packages installed. Use the launcher's disk-file or internal boot."
+    echo "Run '$0 config' as root to copy the XFCE/Onboard configuration."
+    ;;
+  config)
+    if [ "$(id -u)" -ne 0 ]; then
+        echo "Run '$0 config' with doas." >&2
+        exit 1
+    fi
+    ROOT=${SE2020_ROOTFS:-/tmp/se2020-rootfs}
+    [ -d "$ROOT/home/tablet" ] || { echo "Missing $ROOT/home/tablet" >&2; exit 1; }
+    cp -a "$ROOT/home/tablet/." /home/tablet/
+    chown -R tablet:tablet /home/tablet 2>/dev/null || true
+    [ -f /home/tablet/.xinitrc ] && chmod 755 /home/tablet/.xinitrc
+    install -m 755 "$ROOT/usr/local/bin/se2020-desktop-start" /usr/local/bin/se2020-desktop-start
+    install -m 755 "$ROOT/usr/local/bin/se2020-wifi" /usr/local/bin/se2020-wifi
+    echo "XFCE/Onboard configuration copied. Start with: se2020-desktop-start"
+    ;;
+  *)
+    echo "usage: $0 [install|config]" >&2
+    exit 2
+    ;;
+esac

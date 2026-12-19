@@ -1,0 +1,39 @@
+# Notices and third-party work
+
+This repository's own code is MIT-licensed. It depends on and/or references the
+following open-source work; each project keeps its own license and copyright.
+
+- **Orchard** — OrchardLinux/orchard, OrchardLinux/tools. GPL-2.0-or-later for
+  Orchard's own files. Orchard supplies device data, kernel builds, boot routes,
+  the installer/launcher and firmware recipes. Orchard's website and tools are
+  used without shipping Apple firmware.
+- **Project Cascadia** — rzxvx/Project-Cascadia. GPL-2.0. The A13 track and the
+  `usbliter8` boot route are reference research for a native Linux boot on A13.
+- **usbliter8** — the A12/A13 SecureROM exploit research and PoC. The source
+  availability and licensing changed after the 2026 court order. This repository
+  does not assume a license for copied upstream source; `deps.lock` records the
+  pinned source used by the build scripts. The public write-up and the A13 payload
+  are credited to the original researchers.
+- **Hoolock Linux** — yhavry/Hoolock-linux, HoolockLinux/m1n1 and related work.
+  Kernel, device tree and m1n1 work on A13. GPL-2.0 where stated by that project.
+- **Asahi Linux / m1n1** — m1n1 and Apple silicon drivers. MIT and other
+  component licenses as identified upstream.
+- **Alpine Linux** — Alpine packages, artwork and trademarks. Alpine packages keep
+  their own licenses. Minimal Alpine is supplied by OrchardLinux/alpine.
+- **XFCE** — XFCE 4 packages and artwork. GPL/LGPL and other licenses as stated
+  by XFCE and Alpine.
+- **Onboard** — on-screen keyboard, GPL-3.0-only.
+- **libimobiledevice / idevicerestore** — LGPL/GPL component licenses as stated
+  upstream. Used by the recovery scripts, not linked into the kernel trigger.
+
+This project is not affiliated with Apple. iPhone, iOS, Lightning and Apple are
+trademarks of Apple Inc. No Apple firmware or IPSW is committed here.
+
+The principal references are:
+
+- <https://orchardlinux.org/>
+- <https://github.com/OrchardLinux/orchard>
+- <https://github.com/OrchardLinux/tools>
+- <https://github.com/rzxvx/Project-Cascadia>
+- <https://github.com/JoshAtticus/usbliter8>
+- <https://github.com/AsahiLinux/m1n1>

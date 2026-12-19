@@ -1,0 +1,46 @@
+# Pinned development inputs. The setup scripts verify these before use.
+# Large Apple firmware/IPSW files are fetched at run time and are not committed.
+
+[host]
+expected_distribution = "Zorin OS 18.2 / Ubuntu 24.04"
+expected_kernel_series = "7.0"
+expected_device = "iPhone12,8 (D79, A13/T8030)"
+
+[orchard_tools]
+version = "v0.4.30"
+install_script_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.30/install.sh"
+install_script_sha256 = "eec2b0c64659af3c3b1bf15e64a9c813d1f37827ad911c34145ebc84b2e5ca5a"
+linux_x86_64_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.30/orchard-linux-x86_64"
+linux_x86_64_sha256 = "85c290e09d07c4609a45d54c83677b0d963ba7c35a3f8752fa151a023b5d2cec"
+linux_aarch64_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.30/orchard-linux-aarch64"
+linux_aarch64_sha256 = "c9c2c8dbe792840e8a98a2057050f706ee2e48c1b2703c8e561417611c94ad70"
+license = "GPL-2.0-or-later"
+
+[orchard]
+release_reference = "v0.4.5"
+release_url = "https://github.com/OrchardLinux/orchard/releases/tag/v0.4.5"
+device = "d79"
+boot_method = "custom-dfu-recovery"
+boot_entry = "usbliter8"
+firmware_recipe = "iOS 17.7"
+
+[project_cascadia]
+a13_boot_reference_commit = "091d441"
+a13_track_url = "https://github.com/rzxvx/Project-Cascadia/tree/091d441/devices/a13"
+license = "GPL-2.0"
+
+[usbliter8]
+source_commit = "479dbbf4ad80e4a454e0779d1b4d1ec5eb0d7bd5"
+source_url = "https://github.com/JoshAtticus/usbliter8/tree/479dbbf4ad80e4a454e0779d1b4d1ec5eb0d7bd5"
+rp2350_release = "https://github.com/JoshAtticus/usbliter8/releases/tag/rp2350"
+note = "Reference for the T8030 payload and producer/consumer protocol. The PC trigger is our own xHCI implementation."
+
+[alpine_packages_checked_on_edge_aarch64]
+xfce4 = "4.20-r0"
+onboard = "1.4.4.6-r0"
+squeekboard = "1.43.1-r6"
+
+[ubuntu_packages_checked_on_noble]
+idevicerestore = "1.0.0-3build5"
+libimobiledevice-utils = "1.3.0-2build3"
+linux-headers = "matching uname -r"

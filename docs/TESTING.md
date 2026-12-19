@@ -1,0 +1,64 @@
+# Testing and status rules
+
+The repository separates **host-only development** from **physical-phone tests**.
+No phone-side item is complete until its observation is recorded.
+
+## Host-only checks
+
+Run on Wimbledon without a phone:
+
+```sh
+make test
+```
+
+This runs:
+
+- shell syntax checks for the launcher and scripts
+- unit tests for the xHCI ring builder and T8030 payload packer
+- unit tests for serial parsing and launcher gate logic
+- a compile check for the PC trigger kernel module
+- documentation/package checksums
+
+`make test` is allowed to pass without a phone. It does not prove pwned DFU,
+touch, Wi-Fi, storage or desktop behavior.
+
+## Physical-phone checks
+
+Run with the iPhone attached to Wimbledon:
+
+```sh
+make phone-test
+```
+
+This runs the interactive gates in order:
+
+1. `pwned-dfu` — the USB serial shows `CPID:8030 ... PWND:[usbliter8]`.
+2. `ram-touch` — `/dev/input/event*` touches are observed.
+3. `ram-wifi` — `wlan0` scans, associates and gets DHCP.
+4. `ram-storage` — Orchard's NVMe read check completes.
+5. `disk-desktop` — XFCE and Onboard run from a PC disk file.
+6. `internal-install` — **destructive**; only after 1–5 pass.
+7. `cold-boot` — repeat the PC trigger and boot the internal install.
+8. `persistence` — a test file survives a reboot.
+9. `suspend` — if this fails, use cold boot instead.
+10. `charging` — report the actual D79 behavior.
+
+The launcher writes results to `state/results.json`. `scripts/install-internal.sh`
+refuses to run unless the pwned-DFU, RAM and disk-file gates have recorded
+passes.
+
+## Labels
+
+Only use the words **completed development** for host-side code that has passed
+its unit/compile checks. A phone-side hardware step is **PHONE TEST REQUIRED**
+until its observation is recorded here. Never describe CI output as a hardware
+test; GitHub's runner has no iPhone attached.
+
+## Recording a result
+
+```sh
+se2020-linux record pwned-dfu pass "CPID:8030 ... PWND:[usbliter8] on D79"
+se2020-linux status
+```
+
+Store the device serial number and ECID privately; redact them from public logs.

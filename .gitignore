@@ -1,0 +1,29 @@
+# Build output and machine-local state
+build/
+out/
+dist/
+state/
+logs/
+downloads/
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+*.symvers
+*.order
+.deps/
+.tmp/
+*.log
+*.img
+*.img4
+*.ipsw
+*.tar.gz
+*.zip
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+__pycache__/
+*.pyc

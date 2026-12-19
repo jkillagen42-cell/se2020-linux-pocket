@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Gtk" type="empty">
+    <property name="FontName" type="string" value="DejaVu Sans 10"/>
+  </property>
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Default"/>
+  </property>
+</channel>
