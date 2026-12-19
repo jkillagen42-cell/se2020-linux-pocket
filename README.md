@@ -33,7 +33,7 @@ If the PC-only trigger does not pwn the phone, stop. Do not erase anything.
 git clone https://github.com/jkillagen42-cell/se2020-linux-pocket.git
 cd se2020-linux-pocket
 bash host/setup-wimbledon.sh
-se2020-linux
+~/.local/bin/se2020-linux
 ```
 
 The launcher opens an action menu. It is not a compatibility checker: it builds and runs the host steps, drives the pwned-DFU gate, boots the RAM and disk-file tests, and gates the destructive install.

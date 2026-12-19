@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+export PATH="$HOME/.local/bin:$PATH"
 fail=0
 check() {
     local name=$1; shift
