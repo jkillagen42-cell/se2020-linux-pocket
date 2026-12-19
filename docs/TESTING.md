@@ -32,9 +32,13 @@ make phone-test
 ```
 
 To enter DFU mode for gate 1 without relying on automatic Recovery Mode, run
-`scripts/guide-dfu.sh`. It does not use `ideviceenterrecovery`, because iOS 26.5
-refused it. It prints timed button steps, watches USB in real time and stops
-when `05ac:1227` appears. It writes nothing to the phone.
+`scripts/guide-dfu.sh`. It starts a graphical browser guide with a manual Start
+button, a 10-second preparation countdown, spoken instructions, audible beeps,
+a large countdown, a progress bar and a button diagram. The current action is
+green and the next action is yellow. It watches USB in real time, advances from
+the screen-black stage on a USB change (with a 10 s safety fallback), and stops
+when `05ac:1227` is confirmed. It does not use `ideviceenterrecovery`, because
+iOS 26.5 refused it. It writes nothing to the phone.
 
 This runs the interactive gates in order:
 

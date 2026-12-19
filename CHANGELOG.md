@@ -17,7 +17,10 @@
   expecting Ubuntu's `VERSION_ID="24.04"`.
 - Update the Orchard D79 firmware notes and record the non-destructive
   iPhone connection observation on Wimblton.
-- Add `scripts/guide-dfu.sh` with direct iOS-to-DFU (and Recovery-to-DFU)
-  timed button steps and live USB detection. It does not use
-  `ideviceenterrecovery`, which iOS 26.5 refused.
+- Add `scripts/guide-dfu.sh` and `scripts/dfu-guide.py`: a graphical,
+  non-destructive DFU guide with a manual Start button, 10-second preparation
+  countdown, karaoke-style current/next actions, large countdown, progress bar,
+  iPhone button diagram, spoken instructions, audible countdown cues, retry
+  button and live USB detection. The screen-black step advances on USB change.
+  It does not use `ideviceenterrecovery`, which iOS 26.5 refused.
 - Physical-phone boot tests are still required; see `STATUS.md`.
