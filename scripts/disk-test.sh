@@ -26,7 +26,7 @@ else
 fi
 trap 'if [[ "${CLEAN_SECRETS:-0}" == 1 ]]; then rm -f "$DISK_DIR/.se2020-password" "$DISK_DIR/.se2020-pin"; fi' EXIT
 
-orchard install alpine --disk --yes --no-ssh \
+orchard install alpine --disk --yes --ssh \
     --password-file "$DISK_DIR/.se2020-password" \
     --pin-file "$DISK_DIR/.se2020-pin"
 

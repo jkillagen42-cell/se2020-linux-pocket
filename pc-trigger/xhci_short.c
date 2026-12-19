@@ -896,6 +896,8 @@ static int __init se2020_xhci_init(void)
     }
 
 out:
+    if (result == 0 && ret)
+        result = ret;
     host_free(h);
     g_host = NULL;
     kfree(h);
