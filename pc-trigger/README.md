@@ -6,9 +6,12 @@ RP2350 board.
 
 ## What is implemented
 
-- `xhci_short.c`: a Linux kernel module that finds a PCI xHCI controller,
-  temporarily takes it over, resets a USB2 port, addresses the device and can
-  submit Setup Stage TRBs with a short transfer length.
+- `xhci_short.c`: a Linux kernel module that finds the PCI xHCI controller
+  that owns the Apple DFU device (`05ac:1227`), temporarily takes it over,
+  resets a USB2 port, addresses the device and can submit Setup Stage TRBs
+  with a short transfer length. It does not take over any other xHCI
+  controller on a multi-controller PC. 32-byte and 64-byte device contexts
+  are supported.
 - `t8030_exploit.c`: a port of the public `usbliter8` T8030 setup sequence to
   the transport operations supplied by `xhci_short.c`.
 - `t8030_payloads.h`: the T8030 shellcode and request handler bootstrap data
@@ -23,12 +26,17 @@ load the module:
 make -C pc-trigger
 sudo insmod pc-trigger/se2020_xhci.ko port=0 timeout_ms=15000 mode=0
 cat /sys/module/se2020_xhci/parameters/result
+cat /sys/module/se2020_xhci/parameters/detail
 sudo rmmod se2020_xhci
 ```
 
-`port=0` scans a connected xHCI port. A numbered port can be given if several
-ports are connected. The module temporarily unbinds `xhci_hcd` and rebinds it
-on exit; it never writes to flash.
+By default (`bdf=""`) the module picks the xHCI controller that owns the
+connected Apple DFU device. Set `bdf=0000:03:00.0` (or
+`SE2020_XHCI_BDF=0000:03:00.0` for `scripts/pwn.sh`) to select a controller
+explicitly. If no Apple DFU device is found, the module refuses to touch any
+controller and records that in `detail`. `port=0` scans a connected port on
+the selected controller. The module temporarily unbinds `xhci_hcd` and rebinds
+it on exit; it never writes to flash.
 
 - `mode=0`: raw short Setup Stage TRBs, matching the Pico's PIO sequence.
 - `mode=1`: the same sequence with a status-stage TRB after each short setup.
@@ -41,8 +49,10 @@ completion; the launcher also checks `lsusb`/`orchard devices` after rebinding.
 
 This is **experimental**. An xHCI host controller generates USB tokens itself;
 unlike the RP2350 PIO implementation it cannot freely send every raw token that
-the `usbliter8` research uses. In this build the T8030 `reset_dma_buf` raw OUT
-step is left as a no-op; the short Setup Stage path and all other T8030 setup
+the `usbliter8` research uses. In this build the T8030 `reset_dma_buf` raw
+OUT/DATA1 step is approximated by a lone Data Stage TRB with immediate data and
+no Setup Stage before it. The short Setup Stage path and all other T8030 setup
 bursts are present. The first phone test must show whether a short Setup Stage
-TRB with a 4-byte transfer length is emitted and accepted. Do not erase iOS
-until the pwned-DFU gate is observed and recorded.
+TRB with a 4-byte transfer length is emitted and accepted, and whether the lone
+Data Stage TRB is accepted. Do not erase iOS until the pwned-DFU gate is
+observed and recorded.

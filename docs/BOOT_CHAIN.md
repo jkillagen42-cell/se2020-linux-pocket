@@ -17,8 +17,9 @@ The relevant Orchard facts are:
 
 - The A13 boot method is `custom-dfu-recovery`; the entry is the `usbliter8`
   handler, then m1n1 and Linux.
-- The firmware recipe is based on iOS 17.7 for the hardware data; the installed
-  iOS version itself is not the same as preserving it.
+- Orchard's board data for D79 names iOS 18.6.2 (22G100) as the boot firmware
+  and iOS 17.7 (21H16) as the peripheral firmware; the installed iOS version
+  itself is not the same as preserving it.
 - Orchard can install Minimal Alpine to the internal storage.
 - For D79 Orchard lists touch, Wi-Fi, NVMe read/write and suspend/resume as
   drivers that bind but are untested. GPU, native display, audio, camera,

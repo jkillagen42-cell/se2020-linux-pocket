@@ -13,11 +13,12 @@ make test
 
 This runs:
 
-- shell syntax checks for the launcher and scripts
-- unit tests for the xHCI ring builder and T8030 payload packer
-- unit tests for serial parsing and launcher gate logic
+- unit tests for the T8030 payload math and payload sizes
+- unit tests for the launcher gate logic and state file
 - a compile check for the PC trigger kernel module
-- documentation/package checksums
+
+CI also runs shellcheck, Python byte-compilation and the release package
+checksum check. `make test` itself does not run those.
 
 `make test` is allowed to pass without a phone. It does not prove pwned DFU,
 touch, Wi-Fi, storage or desktop behavior.

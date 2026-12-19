@@ -5,13 +5,12 @@ ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 say() { printf '\033[1m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
 
-if ! grep -q '^ID=ubuntu' /etc/os-release 2>/dev/null; then
-    warn "This host setup targets Zorin OS 18.2 / Ubuntu 24.04. Continuing anyway."
-fi
-if grep -q '^VERSION_ID="24.04"' /etc/os-release 2>/dev/null; then
+# shellcheck disable=SC1091
+. /etc/os-release 2>/dev/null || true
+if [[ ( "${ID:-}" == zorin && "${VERSION_ID:-}" == 18 ) || ( "${ID:-}" == ubuntu && "${VERSION_ID:-}" == 24.04 ) ]]; then
     :
 else
-    warn "Expected Ubuntu 24.04 base (Zorin OS 18.2). The host script may need adjustment."
+    warn "This host setup targets Zorin OS 18.2 / Ubuntu 24.04. Continuing anyway."
 fi
 
 say "Host: $(. /etc/os-release 2>/dev/null; printf '%s %s' "${NAME:-Linux}" "${VERSION:-}")"

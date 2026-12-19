@@ -22,7 +22,8 @@ release_url = "https://github.com/OrchardLinux/orchard/releases/tag/v0.4.5"
 device = "d79"
 boot_method = "custom-dfu-recovery"
 boot_entry = "usbliter8"
-firmware_recipe = "iOS 17.7"
+boot_firmware = "iOS 18.6.2 (22G100)"
+peripheral_firmware = "iOS 17.7 (21H16), 14 files"
 
 [project_cascadia]
 a13_boot_reference_commit = "091d441"

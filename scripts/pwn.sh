@@ -49,10 +49,11 @@ fi
 PORT=${SE2020_XHCI_PORT:-0}
 TIMEOUT_MS=${SE2020_XHCI_TIMEOUT_MS:-15000}
 MODE=${SE2020_XHCI_MODE:-0}
+BDF=${SE2020_XHCI_BDF:-}
 
-say "Loading the trigger (port=${PORT:-auto}, timeout=${TIMEOUT_MS} ms, mode=${MODE}). It will take over xHCI briefly."
+say "Loading the trigger (controller=${BDF:-auto from the DFU device}, port=${PORT:-auto}, timeout=${TIMEOUT_MS} ms, mode=${MODE}). It will take over that xHCI controller briefly."
 sudo modprobe -r se2020_xhci 2>/dev/null || true
-if ! sudo insmod "$ROOT/pc-trigger/se2020_xhci.ko" port="$PORT" timeout_ms="$TIMEOUT_MS" mode="$MODE"; then
+if ! sudo insmod "$ROOT/pc-trigger/se2020_xhci.ko" port="$PORT" timeout_ms="$TIMEOUT_MS" mode="$MODE" bdf="$BDF"; then
     die "The trigger module did not load. See dmesg; the xHCI driver was restored by the module."
 fi
 

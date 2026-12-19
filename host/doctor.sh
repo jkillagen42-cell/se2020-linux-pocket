@@ -16,7 +16,7 @@ check() {
 
 echo "Wimbledon host doctor (no phone needed)"
 echo "Kernel: $(uname -r), arch: $(uname -m)"
-check "Zorin/Ubuntu 24.04 base" grep -q '^VERSION_ID="24.04"' /etc/os-release
+check "Zorin 18 / Ubuntu 24.04 base" bash -c '. /etc/os-release; [[ ( "${ID:-}" == zorin && "${VERSION_ID:-}" == 18 ) || ( "${ID:-}" == ubuntu && "${VERSION_ID:-}" == 24.04 ) ]]'
 check "git" command -v git
 check "curl" command -v curl
 check "python3" command -v python3
