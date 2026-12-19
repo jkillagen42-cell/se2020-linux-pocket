@@ -87,6 +87,7 @@
 #define TRB_TYPE(p) ((p) << TRB_TYPE_SHIFT)
 #define TRB_SLOT(p) ((p) << TRB_SLOT_SHIFT)
 #define TRB_LEN(p) ((p) & TRB_LEN_MASK)
+#define TRB_TX_TYPE(p) ((p) << TRB_TX_TYPE_SHIFT)
 
 #define TRB_TYPE_SETUP 2
 #define TRB_TYPE_STATUS 4
@@ -459,6 +460,9 @@ static int host_address_device(u32 slot_id, u32 port, u32 speed)
     u32 *ep0;
     u64 deq;
     int ret;
+
+    if (slot_id > g_host->max_slots)
+        return -EINVAL;
 
     memset(g_host->dev_ctx, 0, 1024);
     memset(g_host->input_ctx, 0, 96);

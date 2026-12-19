@@ -28,7 +28,7 @@ static void test_layout(void)
         uint32_t words[2] = { 0x11111111u, 0x22222222u };
         se2020_setmany(buf, 0x2000, 0x2000 - 24, words, sizeof(words));
         assert(buf[2] == words[0]);
-        assert(buf[7] == words[1]);
+        assert(buf[3] == words[1]);
     }
 }
 
