@@ -31,6 +31,11 @@ Run with the iPhone attached to Wimbledon:
 make phone-test
 ```
 
+To enter DFU mode for gate 1 without relying on automatic Recovery Mode, run
+`scripts/guide-dfu.sh`. It does not use `ideviceenterrecovery`, because iOS 26.5
+refused it. It prints timed button steps, watches USB in real time and stops
+when `05ac:1227` appears. It writes nothing to the phone.
+
 This runs the interactive gates in order:
 
 1. `pwned-dfu` — the USB serial shows `CPID:8030 ... PWND:[usbliter8]`.

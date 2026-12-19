@@ -17,4 +17,7 @@
   expecting Ubuntu's `VERSION_ID="24.04"`.
 - Update the Orchard D79 firmware notes and record the non-destructive
   iPhone connection observation on Wimblton.
+- Add `scripts/guide-dfu.sh` with direct iOS-to-DFU (and Recovery-to-DFU)
+  timed button steps and live USB detection. It does not use
+  `ideviceenterrecovery`, which iOS 26.5 refused.
 - Physical-phone boot tests are still required; see `STATUS.md`.

@@ -5,7 +5,10 @@ a USB cable. They are not CI tests. Record only what you actually observe.
 
 ## Gate 1 — pwned DFU
 
-1. Put the iPhone in DFU mode.
+1. Put the iPhone in DFU mode. `scripts/guide-dfu.sh` gives a timed countdown
+   and watches USB in real time. It does not use `ideviceenterrecovery`,
+   because iOS 26.5 refused that request. From iOS it guides the direct
+   iOS-to-DFU button steps. It also handles a phone already in Recovery Mode.
 2. Run `scripts/pwn.sh`.
 3. Confirm `lsusb -v -d 05ac:1227` shows `CPID:8030` and
    `PWND:[usbliter8]`.
