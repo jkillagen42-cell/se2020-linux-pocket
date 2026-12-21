@@ -35,7 +35,7 @@ def make_fake_sysfs(root: Path, product=None, serial="", bdf="0000:03:00.0") -> 
         # Real sysfs puts the USB device below the PCI controller and exposes
         # bus/usb/devices/3-1 as a symlink to it.
         tree = sysfs / "devices" / "pci0000:00" / bdf / "usb3" / "3-1"
-        tree.mkdir(parents=True)
+        tree.mkdir(parents=True, exist_ok=True)
         for item in dev.iterdir():
             (tree / item.name).write_text(item.read_text())
         for item in dev.iterdir():
@@ -114,7 +114,7 @@ class DiagTests(unittest.TestCase):
     def test_multiple_controllers_and_quirk(self):
         sysfs = self.root / "ctrl" / "sys"
         diag._fake_device_tree(sysfs, "3-1", "05ac", "12a8", "NORMAL")
-        diag._fake_device_tree(sysfs, "2-1", "046d", "c52b", "", bdf="0000:00:14.0",
+        diag._fake_device_tree(sysfs, "2-1", "046d", "c52b", "", bdf="0000:03:00.0",
                                pci_id=("0x8086", "0xa36d", "0x0c0330"))
         snap = diag.host_snapshot(str(sysfs))
         self.assertEqual([c["pci_id"] for c in snap["controllers"]], ["8086:a36d", "1b21:1242"])
