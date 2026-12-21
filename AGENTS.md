@@ -55,14 +55,19 @@ Use these words exactly:
 - `launcher/se2020.py` — terminal menu and CLI (`menu`, `status`, `record`,
   `require-install`, `require-gate`, `next`, `doctor`, `diag`, `panel`, `guide`,
   `research`, `clear-state`).
-- `launcher/diag.py` — read-only sysfs/tool diagnostics. Keep it read-only.
+- `launcher/diag.py` — read-only sysfs/tool diagnostics and simulated-device
+  self-tests (`--self-test`). Keep it read-only; redact every USB serial/ECID.
 - `launcher/panel.py` — local web panel. Keep it read-only toward the phone; no
-  destructive action may be added.
+  destructive action may be added. Local report writes go only under `logs/`.
+- `launcher/qualify.py` — one-click read-only qualification report with recovery
+  steps. Must never load a module, reset USB or write to the phone.
+- `launcher/capabilities.py` — verified vs experimental split. Only physically
+  recorded capabilities may be VERIFIED.
 - `launcher/research.py` — researched facts with sources. Update only from
   sources with a date.
 - `launcher/options.py` — OS candidates, scores, weights and ranking. Scores are
-  evidence judgements, not hardware results. Keep `docs/OS_OPTIONS.md` in sync
-  with the computed ranking.
+  evidence judgements, not hardware results. Keep `docs/OS_OPTIONS.md` and
+  `launcher/capabilities.py` in sync with the computed ranking.
 - `pc-trigger/` — kernel module and payload test. Never auto-load it.
 - `scripts/`, `host/` — shell scripts; CI runs `shellcheck -x -S error`.
 - `rootfs/` — phone desktop configuration, installed only over `orchard push`.
@@ -71,12 +76,15 @@ Checks:
 
 ```sh
 python3 -m unittest discover -s tests/unit -v
-make -C pc-trigger test          # needs kernel headers; compile + payload test
+make -C pc-trigger test-payload  # payload math, provenance sizes and bounds; no headers
+make module-check                # rootless isolated headers + W=1 module compile; never loads
 python3 -m py_compile launcher/*.py scripts/dfu-guide.py
+python3 launcher/diag.py --self-test     # 20 simulated USB/device scenarios; no hardware
 bash scripts/package-release.sh && (cd dist && sha256sum -c *.sha256)
 python3 launcher/diag.py --device-only   # safe live check on Wimblton
-bash scripts/qualify-host.sh             # read-only qualification, saves a redacted log
+bash scripts/qualify-wimbledon.sh        # one-click read-only qualification + recovery report
 python3 launcher/se2020.py options       # OS ranking text
+python3 launcher/se2020.py capabilities  # verified vs experimental split
 ```
 
 ## Upstream pins

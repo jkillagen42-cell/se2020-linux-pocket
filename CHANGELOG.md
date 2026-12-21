@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- Add `scripts/kernel-build-env.sh` and `make module-check`: rootless isolated
+  kernel compilation using pinned Ubuntu `7.0.0-38-generic` headers (SHA-256
+  verified under `build/kernel-env/`). The module compiles with `W=1` and zero
+  warnings; it is never loaded. Add `docs/MODULE_AUDIT.md`.
+- Audit `pc-trigger/`: add `__printf` to `host_set_detail`, reserve all needed
+  TRBs before writing (no partial setup/status pair at ring capacity), correct
+  `result` parameter documentation, expose `se2020_slot()` and add exploit
+  buffer-bound tests; verify payload headers against pinned usbliter8 `479dbbf`.
+- Expand simulated USB diagnostics: `launcher/diag.py --self-test` runs 20
+  scenarios on simulated sysfs trees; recovery PIDs, wrong CPID/tag, multiple
+  devices/controllers, quirk reporting, serial/ECID redaction. Fix `--json
+  --redact` to redact every USB serial; accept case-insensitive CPID/PWND tags.
+- Add `launcher/capabilities.py`, `se2020-linux capabilities`, panel capability
+  split section and `docs/CAPABILITIES.md`.
+- Add one-click read-only qualification: `launcher/qualify.py`,
+  `scripts/qualify-wimbledon.sh`, `se2020-linux qualify`, panel button, desktop
+  entry and redacted text/JSON report with comprehensive recovery steps;
+  `scripts/qualify-host.sh` and `make qualify` forward to it.
+- Improve the graphical panel: sticky navigation, capability split, static
+  qualification/log controls, recovery instructions, print stylesheet,
+  horizontally scrollable ranking table, favicon. Visually tested in a cloud
+  browser at 1024 px and 390 px.
+- Live re-check of upstream OS alternatives on 2026-12-21: update Orchard tools
+  pin to `v0.4.45`; record Orchard D79 untested and D431 contradiction; Liter8
+  experimental tethered custom iOS 27.2.1 D79 port (needs RP2350, SEP limits,
+  build now unsigned); signing 27.3.1/27.3; surrealra1n issue #226; confirm no
+  PC + USB-only install/boot method exists for A13. Update `docs/RESEARCH.md`,
+  `docs/OS_OPTIONS.md`, `docs/PC_ONLY_FEASIBILITY.md`, `docs/IOS_JAILBREAK.md`,
+  `launcher/options.py`, `launcher/research.py`, `launcher/options.py` tests and
+  `deps.lock`. Add `docs/OUTSTANDING.md`.
+
 - Change objective to the most reliable, functional, independently usable OS
   for the iPhone SE 2020. Add `launcher/options.py`, `se2020-linux options` and
   an OS options section in the panel with an evidence ranking of nine options
