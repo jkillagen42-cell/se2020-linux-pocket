@@ -1,6 +1,6 @@
 """Operating-system options for the iPhone SE 2020 (D79, A13/T8030).
 
-Checked on 2026-12-22 from the sources listed in docs/OS_OPTIONS.md and
+Checked on 2026-12-21 from the sources listed in docs/OS_OPTIONS.md and
 docs/RESEARCH.md. Scores are evidence-based judgements, not hardware results:
 5 is fully proven or very strong, 0 is absent or blocked. A candidate without a
 verified physical D79 result cannot score high on independent boot.
@@ -61,7 +61,7 @@ CANDIDATES: list[dict[str, Any]] = [
         "works": "Official Apple firmware for iPhone SE 2020. Signed on 2026-12-21 (24C101). Keeps every hardware feature.",
         "limits": "Not tested on this phone by this project. No jailbreak covers iOS 27. Moves away from 26.5 permanently. Third-party trackers expect SE 2 to lose the next major iOS.",
         "requires": "Wimbledon USB cable, backup, and explicit approval to update.",
-        "evidence": "Apple support lists iOS 27 for iPhone SE (2nd generation); ipsw.me shows 27.3.1 signed and 26.5 unsigned on 2026-12-21.",
+        "evidence": "Apple support lists iOS 27 for iPhone SE (2nd generation); api.ipsw.me on 2026-12-21 shows 27.3.1 (24C101) and 27.3 (24C69) signed; 27.2.1 (24B156) and all 26.x unsigned.",
     },
     {
         "id": "ios-tethered-jailbreak",
@@ -71,9 +71,21 @@ CANDIDATES: list[dict[str, Any]] = [
         "scores": {"boot": 1, "touch": 2, "charging": 3, "network": 3, "apps": 1,
                    "perf": 4, "standalone": 0, "recovery": 3},
         "works": "A tethered iOS 13.4–16.6.1 downgrade or patched iOS via usbliter8-arctic. Amethyst jailbreak on iOS 12–13.",
-        "limits": "Every cold boot needs the RP2350 board and a PC. On D79, passcode/Touch ID triggers a SEP panic, Home Button fails on iOS 13/15, and iOS 14–15 do not activate. usbliter8-arctic lists D79 but has no verified D79 kernel offsets. No jailbreak covers iOS 26.5 or 27.x.",
+        "limits": "Every cold boot needs the RP2350 board and a PC. On D79, passcode/Touch ID triggers a SEP panic and Home Button fails; iOS 14–15 do not activate (iOS 16 is documented to activate). usbliter8-arctic lists D79 but has no verified D79 kernel offsets. surrealra1n issue #226 reports open A12/A13 tether failures on 2026-12-21. No jailbreak covers iOS 26.5 or 27.x.",
         "requires": "RP2350 board (Pico 2 / Waveshare RP2350) plus Lightning-to-USB-A cable. Not PC-only.",
-        "evidence": "Legacy-iOS-Kit wiki, surrealra1n known-issues wiki, usbliter8-arctic README, Dopamine release notes (all 2026-12).",
+        "evidence": "Legacy-iOS-Kit wiki, surrealra1n known-issues wiki and issue #226, usbliter8-arctic README, Dopamine release notes (all checked 2026-12-21).",
+    },
+    {
+        "id": "liter8-custom-ios",
+        "name": "Liter8 tethered custom iOS 27.2.1 on D79",
+        "kind": "modified iOS",
+        "status": HARDWARE_REQUIRED,
+        "scores": {"boot": 2, "touch": 2, "charging": 3, "network": 2, "apps": 1,
+                   "perf": 4, "standalone": 0, "recovery": 2},
+        "works": "Upstream merged an experimental D79 port on 2026-12-21 with a reported hardware run: erase restore, TSS ticket, SSH, normal boot to Setup and a repeat boot after power-off.",
+        "limits": "Every boot needs an RP2350 board. SEP, passcode, Touch ID and the physical Home Button are unavailable (AssistiveTouch is enabled). Cellular and Apple services have limits. The reported build 27.2.1 (24B156) is now unsigned for fresh restores. Not produced or tested by this project.",
+        "requires": "RP2350 board (Waveshare RP2350 USB-A in the report) plus Lightning cable. Not PC-only.",
+        "evidence": "Xplo8E/Liter8 PR #46 (merged 2026-12-21T20:29Z) and docs/runs/IOS_27_2_24B156_D79AP_SE2020.md.",
     },
     {
         "id": "orchard-minimal-alpine",
@@ -83,9 +95,9 @@ CANDIDATES: list[dict[str, Any]] = [
         "scores": {"boot": 1, "touch": 2, "charging": 1, "network": 3, "apps": 1,
                    "perf": 4, "standalone": 0, "recovery": 3},
         "works": "Orchard lists D79 as installable next to iOS. On the iPhone 11 (N104, 2026-12-15) RAM hardware-check worked over usbliter8: display console, touch after manual modprobe, NVMe read, Wi-Fi scan, Bluetooth, battery telemetry, USB network.",
-        "limits": "Never booted on D79. Touch, Wi-Fi, storage, sleep are 'should work, untested'. GPU, sound, microphone, camera, charging, rotation, Touch ID, cellular are missing. Tethered: every cold boot needs pwned DFU from an RP2350 board. Orchard's access routes do not cover iOS 26.5, so 'make room' is expected to fail until a route is added (derived from routes.toml).",
+        "limits": "Never booted on D79. Touch, Wi-Fi, storage, sleep are 'should work, untested'. GPU, sound, microphone, camera, charging, rotation, Touch ID, cellular are missing. Tethered: every cold boot needs pwned DFU from an RP2350 board. Orchard's access routes do not cover iOS 26.5, so 'make room' is expected to fail until a route is added (derived from routes.toml). Orchard's A13 bring-up page says only N104 booted, but the D431 page records live backlight/battery tests, so the bring-up text may be stale; D79 itself has no run.",
         "requires": "RP2350 board for pwned DFU, or an unproven PC-only trigger. Backup first.",
-        "evidence": "orchardlinux.org/devices/iphone-se-2020/ ('should install, untested'), Orchard docs/bring-up/a13.md (2026-12-15), routes.toml, OrchardLinux/alpine README.",
+        "evidence": "orchardlinux.org/devices/iphone-se-2020/ ('should install, untested'), docs/devices/d79.md ('Tested by: Nobody yet'), docs/bring-up/a13.md (2026-12-15), docs/devices/d431.md, routes.toml (checked 2026-12-21).",
     },
     {
         "id": "orchard-omarchy-a",
@@ -109,7 +121,7 @@ CANDIDATES: list[dict[str, Any]] = [
         "works": "Nothing on D79. Only iPhone 11 (N104) has an experimental testing page with USB networking and storage.",
         "limits": "No iPhone SE 2020 device port. No packaged A13 support; N104 page requires RP2350 and custom Hoolock forks.",
         "requires": "Not available.",
-        "evidence": "Nura wiki (renamed from postmarketOS on 2026-09-27): only an Apple iPhone 11 testing page; no D79 page.",
+        "evidence": "Nura wiki (renamed from postmarketOS on 2026-09-27): only an Apple iPhone 11 testing page, not yet in the repositories; no D79 page.",
     },
     {
         "id": "ubuntu-touch",
