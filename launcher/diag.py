@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -103,13 +104,13 @@ def _realpath(path: str) -> str:
 def _parse_serial_text(text: str) -> dict[str, str]:
     """Extract CPID and PWND tags from a USB serial string."""
     info: dict[str, str] = {}
-    match = re.search(r"CPID:([0-9A-Fa-f]+)", text)
+    match = re.search(r"CPID:([0-9A-Fa-f]+)", text, re.IGNORECASE)
     if match:
         info["cpid"] = match.group(1).upper()
-    match = re.search(r"PWND:\[([^\]]+)\]", text)
+    match = re.search(r"PWND:\[([^\]]+)\]", text, re.IGNORECASE)
     if match:
         info["pwnd"] = match.group(1)
-    match = re.search(r"ECID:([0-9A-Fa-f]+)", text)
+    match = re.search(r"ECID:([0-9A-Fa-f]+)", text, re.IGNORECASE)
     if match:
         info["has_ecid"] = "yes"
     return info
@@ -225,7 +226,7 @@ def classify_usb_device(device: dict[str, Any], serial_override: str | None = No
     if vendor != APPLE_VENDOR:
         mode = "none"
     elif product == "1227":
-        if tags.get("pwnd") == "usbliter8" and tags.get("cpid") == "8030":
+        if tags.get("pwnd", "").lower() == "usbliter8" and tags.get("cpid") == "8030":
             mode = "pwned_dfu"
         elif tags.get("pwnd"):
             mode = "dfu"
@@ -452,22 +453,36 @@ def build_check(root: Path | str | None = None) -> dict[str, Any]:
         result["payload_test"] = {"ok": False, "output": "C compiler or test source missing"}
     result["module_loaded"] = os.path.isdir("/sys/module/se2020_xhci")
     make = shutil.which("make")
-    kdir = Path(f"/lib/modules/{os.uname().release}/build")
-    if make and kdir.exists():
+    release = os.uname().release
+    native = Path(f"/lib/modules/{release}/build")
+    isolated = base / "build" / "kernel-env" / release / "sysroot" / "usr" / "src" / f"linux-headers-{release}"
+    kdir = None
+    source = ""
+    if (native / "Makefile").exists():
+        kdir, source = native, "installed kernel headers"
+    elif (isolated / "Makefile").exists():
+        kdir, source = isolated, "isolated kernel headers (build/kernel-env)"
+    if make and kdir is not None:
         proc = subprocess.run(
-            [make, "-C", str(base / "pc-trigger"), "module"],
+            [make, "-C", str(kdir), f"M={base / 'pc-trigger'}", f"KERNELRELEASE={release}",
+             "W=1", "modules"],
             capture_output=True, text=True, timeout=300,
         )
         result["module"] = {
             "attempted": True,
             "ok": proc.returncode == 0,
+            "source": source,
+            "kdir": str(kdir),
             "output": (proc.stdout + proc.stderr).strip()[-2000:],
         }
     else:
         result["module"] = {
             "attempted": False,
             "ok": False,
-            "output": f"Kernel headers not found at {kdir}; install linux-headers-{os.uname().release}.",
+            "output": (
+                f"Kernel headers not found at {native} or {isolated}; run "
+                f"scripts/kernel-build-env.sh --build or install linux-headers-{release}."
+            ),
         }
     return result
 
@@ -480,8 +495,20 @@ def redact_iphone(iphone: dict[str, Any]) -> dict[str, Any]:
         if dev.get("serial"):
             dev["serial"] = "<redacted>"
         copy["device"] = dev
-    if copy.get("pwnd"):
-        copy["pwnd"] = copy["pwnd"]
+    return copy
+
+
+def redact_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """Redact the iPhone serial/ECID and every USB serial in a host snapshot."""
+    copy = dict(snapshot)
+    copy["iphone"] = redact_iphone(snapshot.get("iphone", {}))
+    devices: list[dict[str, Any]] = []
+    for device in snapshot.get("usb_devices", []):
+        item = dict(device)
+        if item.get("serial"):
+            item["serial"] = "<redacted>"
+        devices.append(item)
+    copy["usb_devices"] = devices
     return copy
 
 
@@ -577,6 +604,148 @@ def full_report(sysfs: str = "/sys") -> dict[str, Any]:
     return {"snapshot": snapshot, "compatibility": compat}
 
 
+def _fake_device_tree(sysfs: Path, name: str, vendor: str, product: str,
+                      serial: str = "", bdf: str | None = "0000:03:00.0",
+                      pci_id: tuple[str, str, str] = ("0x1b21", "0x1242", "0x0c0330")) -> None:
+    """Create a simulated sysfs USB device and PCI controller for self-tests."""
+    if bdf:
+        parent = sysfs / "devices" / "pci0000:00" / bdf / "usb3" / name
+    else:
+        parent = sysfs / "bus" / "usb" / "devices" / name
+    parent.mkdir(parents=True, exist_ok=True)
+    values = {
+        "idVendor": vendor,
+        "idProduct": product,
+        "serial": serial,
+        "manufacturer": "Apple Inc." if vendor == "05ac" else "Other Vendor",
+        "product": "iPhone" if vendor == "05ac" else "USB Device",
+        "speed": "480",
+        "version": " 2.00",
+        "busnum": "3",
+        "devnum": "4",
+        "devpath": "1",
+        "bcdDevice": "0100",
+    }
+    for key, value in values.items():
+        (parent / key).write_text(value + "\n", encoding="utf-8")
+    link = sysfs / "bus" / "usb" / "devices" / name
+    if bdf:
+        link.parent.mkdir(parents=True, exist_ok=True)
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        os.symlink(parent, link)
+    if bdf:
+        pci = sysfs / "bus" / "pci" / "devices" / bdf
+        pci.mkdir(parents=True, exist_ok=True)
+        (pci / "vendor").write_text(pci_id[0] + "\n", encoding="utf-8")
+        (pci / "device").write_text(pci_id[1] + "\n", encoding="utf-8")
+        (pci / "class").write_text(pci_id[2] + "\n", encoding="utf-8")
+    (sysfs / "bus" / "usb" / "devices").mkdir(parents=True, exist_ok=True)
+
+
+def self_test() -> list[dict[str, Any]]:
+    """Run device-identification checks against simulated sysfs trees.
+
+    Read-only: uses temporary directories only and never opens /sys or USB.
+    Returns one result row per scenario, with ok=True or False.
+    """
+    scenarios: list[tuple[str, dict[str, Any], dict[str, Any]]] = [
+        ("no device", {}, {"mode": "none", "present": False}),
+        ("normal iOS", {"product": "12a8", "serial": "0000803000000001"},
+         {"mode": "normal", "usb_id": "05ac:12a8"}),
+        ("recovery 1280", {"product": "1280"}, {"mode": "recovery"}),
+        ("recovery 1281", {"product": "1281"}, {"mode": "recovery"}),
+        ("recovery 1282", {"product": "1282"}, {"mode": "recovery"}),
+        ("recovery 1283", {"product": "1283"}, {"mode": "recovery"}),
+        ("plain DFU", {"product": "1227", "serial": "CPID:8030 ECID:0001"},
+         {"mode": "dfu", "cpid": "8030", "pwnd": ""}),
+        ("pwned DFU", {"product": "1227", "serial": "CPID:8030 ECID:0001 PWND:[usbliter8]"},
+         {"mode": "pwned_dfu", "cpid": "8030", "pwnd": "usbliter8"}),
+        ("DFU wrong CPID with tag", {"product": "1227", "serial": "CPID:8020 PWND:[usbliter8]"},
+         {"mode": "dfu"}),
+        ("DFU other PWND tag", {"product": "1227", "serial": "CPID:8030 PWND:[checkm8]"},
+         {"mode": "dfu"}),
+        ("DFU CPID only", {"product": "1227", "serial": "CPID:8030"}, {"mode": "dfu"}),
+        ("other Apple product", {"product": "1337"}, {"mode": "other_apple"}),
+        ("non-Apple ignored", {"vendor": "046d", "product": "c52b"}, {"mode": "none"}),
+    ]
+    rows: list[dict[str, Any]] = []
+    for name, device, expected in scenarios:
+        with tempfile.TemporaryDirectory(prefix="se2020-selftest-") as tmp:
+            sysfs = Path(tmp) / "sys"
+            if device:
+                _fake_device_tree(sysfs, "3-1", device.get("vendor", APPLE_VENDOR),
+                                  device["product"], device.get("serial", ""))
+            else:
+                (sysfs / "bus" / "usb" / "devices").mkdir(parents=True)
+            result = detect_iphone(str(sysfs))
+            ok = all(result.get(key) == value for key, value in expected.items())
+            if ok and result.get("present"):
+                dev = result.get("device") or {}
+                ok = dev.get("controller") == "0000:03:00.0" and \
+                    (dev.get("pci") or {}).get("pci_id") == "1b21:1242"
+            rows.append({"name": f"device: {name}", "ok": ok,
+                         "detail": f"mode={result.get('mode')} cpid={result.get('cpid', '')} "
+                                   f"pwnd={result.get('pwnd', '')}"})
+
+    # Selection when more than one Apple device is attached.
+    with tempfile.TemporaryDirectory(prefix="se2020-selftest-") as tmp:
+        sysfs = Path(tmp) / "sys"
+        _fake_device_tree(sysfs, "3-1", APPLE_VENDOR, "12a8", "NORMAL")
+        _fake_device_tree(sysfs, "3-2", APPLE_VENDOR, "1227", "CPID:8030 PWND:[usbliter8]")
+        result = detect_iphone(str(sysfs))
+        rows.append({"name": "device: DFU preferred over iOS",
+                     "ok": result.get("mode") == "pwned_dfu" and result.get("present"),
+                     "detail": f"mode={result.get('mode')}"})
+    with tempfile.TemporaryDirectory(prefix="se2020-selftest-") as tmp:
+        sysfs = Path(tmp) / "sys"
+        _fake_device_tree(sysfs, "3-1", "046d", "c52b", "")
+        _fake_device_tree(sysfs, "3-2", APPLE_VENDOR, "12a8", "NORMAL")
+        result = detect_iphone(str(sysfs))
+        rows.append({"name": "device: non-Apple device skipped",
+                     "ok": result.get("mode") == "normal",
+                     "detail": f"mode={result.get('mode')}"})
+
+    # Controller inventory and quirk reporting.
+    with tempfile.TemporaryDirectory(prefix="se2020-selftest-") as tmp:
+        sysfs = Path(tmp) / "sys"
+        _fake_device_tree(sysfs, "3-1", APPLE_VENDOR, "12a8", "NORMAL")
+        _fake_device_tree(sysfs, "2-1", "046d", "c52b", "", bdf="0000:00:14.0",
+                          pci_id=("0x8086", "0xa36d", "0x0c0330"))
+        snap = host_snapshot(str(sysfs))
+        ids = [c["pci_id"] for c in snap["controllers"]]
+        rows.append({"name": "host: two xHCI controllers found",
+                     "ok": ids == ["8086:a36d", "1b21:1242"],
+                     "detail": "controllers=" + ",".join(ids)})
+        compat = assess_trigger_compatibility(snap["controllers"])
+        notes = " ".join(n for c in compat["controllers"] for n in c["notes"])
+        rows.append({"name": "host: ASM1142 quirk reported",
+                     "ok": "ASM1142" in notes and compat["verdict"] == "experimental",
+                     "detail": f"verdict={compat['verdict']}"})
+
+    # Redaction must remove every serial and the ECID from machine-readable output.
+    with tempfile.TemporaryDirectory(prefix="se2020-selftest-") as tmp:
+        sysfs = Path(tmp) / "sys"
+        _fake_device_tree(sysfs, "3-1", APPLE_VENDOR, "1227", "CPID:8030 ECID:SECRET123 PWND:[usbliter8]")
+        _fake_device_tree(sysfs, "3-2", "046d", "c52b", "DOGGLESERIAL")
+        snap = host_snapshot(str(sysfs))
+        redacted = json.dumps(redact_snapshot(snap))
+        ok = "SECRET123" not in redacted and "DOGGLESERIAL" not in redacted and \
+            "<redacted>" in redacted
+        rows.append({"name": "redaction: serial and ECID removed", "ok": ok,
+                     "detail": "all serial fields replaced" if ok else "secret still present"})
+
+    # Serial override classification (the lsusb fallback path uses the same parser).
+    base = {"vendor": APPLE_VENDOR, "product": "1227", "serial": ""}
+    rows.append({"name": "serial: lowercase cpid accepted",
+                 "ok": classify_usb_device(base, "cpid:8030 pwnd:[usbliter8]")["mode"] == "pwned_dfu",
+                 "detail": "case-insensitive CPID"})
+    rows.append({"name": "serial: ECID never exposed except has_ecid",
+                 "ok": "ecid" not in classify_usb_device(base, "CPID:8030 ECID:ABCDEF"),
+                 "detail": "ecid value is not returned"})
+    return rows
+
+
 def watch(sysfs: str = "/sys", interval: float = 0.25,
           on_change: Callable[[dict[str, Any], dict[str, Any]], None] | None = None,
           stop_after: int | None = None, max_seconds: float | None = None,
@@ -617,9 +786,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--watch-seconds", type=float, default=None, help="stop watching after N seconds")
     parser.add_argument("--interval", type=float, default=0.25, help="watch poll interval in seconds")
     parser.add_argument("--build-check", action="store_true", help="compile the payload test and module (no load)")
+    parser.add_argument("--self-test", action="store_true",
+                        help="run device-identification checks against simulated sysfs trees (no USB)")
     parser.add_argument("--save-log", nargs="?", const="auto", default=None,
                         help="write the report under logs/ (serial redacted)")
     args = parser.parse_args(argv)
+
+    if args.self_test:
+        rows = self_test()
+        for row in rows:
+            print(f"{'ok  ' if row['ok'] else 'FAIL'} {row['name']} — {row['detail']}")
+        passed = sum(1 for row in rows if row["ok"])
+        print(f"Simulated device self-test: {passed}/{len(rows)} passed (no USB hardware used)")
+        return 0 if passed == len(rows) else 1
 
     if args.watch or args.wait_dfu:
         return watch(args.sysfs, args.interval, max_seconds=args.watch_seconds,
@@ -631,7 +810,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         data = report
         if args.redact:
-            data = {**report, "snapshot": {**report["snapshot"], "iphone": redact_iphone(report["snapshot"]["iphone"])}}
+            data = {**report, "snapshot": redact_snapshot(report["snapshot"])}
         print(json.dumps(data, indent=2, sort_keys=True, default=str))
         return 0
     if args.device_only:
@@ -645,6 +824,8 @@ def main(argv: list[str] | None = None) -> int:
     if "build" in report:
         build = report["build"]
         text += "\n\nBuild check (compile only, no module load)\n-------------------------------------------\n"
+        if build["module"].get("source"):
+            text += f"Headers: {build['module'].get('source')} — {build['module'].get('kdir')}\n"
         text += f"Payload test: {'ok' if build['payload_test'].get('ok') else 'FAILED'} — {build['payload_test'].get('output', '')}\n"
         text += f"Module: {'ok' if build['module'].get('ok') else 'not built'} — {build['module'].get('output', '')[-400:]}\n"
         text += f"Module currently loaded: {build.get('module_loaded')}\n"
