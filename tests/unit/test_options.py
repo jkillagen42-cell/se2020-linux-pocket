@@ -56,6 +56,13 @@ class OptionsTests(unittest.TestCase):
         self.assertIn("Most reliable candidate", text)
         self.assertIn("iOS 26.5", text)
 
+    def test_liter8_is_hardware_required_and_not_claimed_here(self):
+        item = next(i for i in options.CANDIDATES if i["id"] == "liter8-custom-ios")
+        self.assertEqual(item["status"], options.HARDWARE_REQUIRED)
+        self.assertIn("RP2350", item["requires"])
+        self.assertIn("Not produced or tested by this project", item["limits"])
+        self.assertIn("Liter8", options.summary_text())
+
     def test_panel_exposes_os_section(self):
         with tempfile.TemporaryDirectory() as tmp:
             sysfs = make_fake_sysfs(Path(tmp), "12a8", "0000803000000001")
