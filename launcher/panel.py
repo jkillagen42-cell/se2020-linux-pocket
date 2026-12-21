@@ -28,6 +28,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import diag  # noqa: E402
+import options  # noqa: E402
 import research  # noqa: E402
 from gates import GATES, install_blockers, install_gate_reason, next_gate, status_rows  # noqa: E402
 from state import StateError, load  # noqa: E402
@@ -100,6 +101,7 @@ def build_state() -> dict[str, Any]:
             "tools": snapshot["tools"],
             "udev_rules": snapshot["udev_rules"],
             "usb_devices": snapshot["usb_devices"],
+            "ios_info": snapshot.get("ios_info", {}),
         },
         "controllers": snapshot["controllers"],
         "compatibility": report["compatibility"],
@@ -109,6 +111,12 @@ def build_state() -> dict[str, Any]:
             "path_b": research.PATH_B,
             "pc_only": research.PC_ONLY_FEASIBILITY,
             "backup": research.BACKUP_RECOVERY,
+            "options": {
+                "ranked": options.rank(),
+                "criteria": [list(item) for item in options.CRITERIA],
+                "lightweight": options.lightweight_analysis(),
+                "recommended": options.recommended(),
+            },
         },
         "gates": _gates_view(),
         "logs": _logs(),
@@ -161,7 +169,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iPhone SE 2020 — Project Panel</title>
+<title>iPhone SE 2020 — OS Selection Panel</title>
 <style>
  :root { color-scheme: dark; --bg:#0b1020; --panel:#121a30; --line:#253252; --ink:#e6edf9; --muted:#93a4c7;
    --green:#34d399; --yellow:#fbbf24; --red:#f87171; --blue:#60a5fa; --violet:#c084fc; }
@@ -188,6 +196,12 @@ PAGE = r"""<!doctype html>
  .b-EXPERIMENTAL, .b-AWAITING-PHYSICAL-TEST, .b-PHONE-TEST-REQUIRED, .b-GATED { background:rgba(251,191,36,.14); color:var(--yellow); border:1px solid rgba(251,191,36,.4); }
  .b-UNAVAILABLE, .b-fail { background:rgba(248,113,113,.14); color:var(--red); border:1px solid rgba(248,113,113,.4); }
  .b-REQUIRES-RP2350-HARDWARE { background:rgba(192,132,252,.14); color:var(--violet); border:1px solid rgba(192,132,252,.4); }
+ .b-SUPPORTED-BY-VENDOR { background:rgba(96,165,250,.16); color:var(--blue); border:1px solid rgba(96,165,250,.4); }
+ table.rank { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:.5rem; }
+ table.rank th, table.rank td { border-bottom:1px solid var(--line); padding:.4rem .35rem; text-align:left; vertical-align:top; }
+ table.rank th { color:var(--muted); font-weight:600; font-size:.75rem; }
+ table.rank td.num { text-align:center; font-variant-numeric:tabular-nums; }
+ .scroll { overflow-x:auto; }
  .b-missing { background:rgba(147,164,199,.12); color:var(--muted); border:1px solid var(--line); }
  .item { border-top:1px solid var(--line); padding:.55rem 0; }
  .item:first-child { border-top:0; }
@@ -211,11 +225,12 @@ PAGE = r"""<!doctype html>
 </head>
 <body>
 <header>
-  <div><h1>iPhone SE 2020 (D79/A13) — Project Panel</h1><div class="sub">Wimblton host · read-only toward the phone · no exploit is sent from this panel</div></div>
+  <div><h1>iPhone SE 2020 (D79/A13) — OS Selection Panel</h1><div class="sub">Objective: the most reliable, functional OS for this phone · Wimblton host · read-only toward the phone · no exploit is sent from this panel</div></div>
   <div class="row"><span class="live" id="live"></span><span id="mode-badge" class="badge b-missing">checking...</span><span class="sub" id="updated"></span></div>
 </header>
 <nav id="nav"></nav>
 <main>
+  <section id="sec-os"><h2>Operating-system options (evidence ranking)</h2><div class="card" id="os"></div></section>
   <section id="sec-device"><h2>Device information</h2><div class="card" id="device"></div></section>
   <section id="sec-host"><h2>Host compatibility</h2><div class="card" id="host"></div></section>
   <section id="sec-dfu"><h2>DFU assistance</h2><div class="card" id="dfu"></div></section>
@@ -230,7 +245,7 @@ PAGE = r"""<!doctype html>
 <footer>All labels mean: VERIFIED = proven, EXPERIMENTAL = not proven, AWAITING PHYSICAL TEST = needs the phone, UNAVAILABLE = blocked today. No phone data is written by this panel.</footer>
 <script>
 const SECTIONS = [
-  ["device","Device"],["host","Host"],["dfu","DFU"],["exploit","PC-only exploit"],
+  ["os","OS options"],["device","Device"],["host","Host"],["dfu","DFU"],["exploit","PC-only exploit"],
   ["linux","Linux path"],["ios","iOS path"],["backup","Backup"],["hw","Hardware"],
   ["logs","Logs"],["status","Status"]
 ];
@@ -249,6 +264,16 @@ function sources(list) {
 }
 function render(s) {
   const d = s.device, dv = d.device || {};
+  const o = s.research.options, rec = o.recommended;
+  const crit = o.criteria;
+  document.getElementById('os').innerHTML = `
+    <div class="row"><span class="name">Best supported choice today:</span><b>${esc(rec.name)}</b>${badge(rec.status)}<span class="muted">score ${rec.score}/5</span></div>
+    <div class="detail" style="margin:.4rem 0">${esc(rec.evidence)}</div>
+    <div class="scroll"><table class="rank"><thead><tr><th>#</th><th>Option</th><th>Status</th>${crit.map(c => `<th>${esc(c[1])}</th>`).join('')}<th>Score</th></tr></thead><tbody>
+      ${o.ranked.map(r => `<tr><td class="num">${r.rank}</td><td><b>${esc(r.name)}</b><div class="detail">${esc(r.kind)} · needs: ${esc(r.requires)}</div><div class="detail">limits: ${esc(r.limits)}</div></td><td>${badge(r.status)}</td>${crit.map(c => `<td class="num">${r.scores[c[0]] ?? 0}</td>`).join('')}<td class="num"><b>${r.score}</b></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="detail" style="margin-top:.4rem">Scores 0–5 are evidence judgements, not hardware results. No alternative OS has a verified physical D79 boot result.</div>
+    <div class="item" style="margin-top:.7rem"><div class="name">${esc(o.lightweight.title)}</div><div class="detail">${esc(o.lightweight.conclusion)}</div>${o.lightweight.points.map(p => `<div class="detail">• ${esc(p)}</div>`).join('')}</div>`;
   const modeBadge = document.getElementById('mode-badge');
   modeBadge.className = 'badge ' + ({none:'b-missing',normal:'b-EXPERIMENTAL',recovery:'b-EXPERIMENTAL',dfu:'b-EXPERIMENTAL',pwned_dfu:'b-VERIFIED',other_apple:'b-missing'}[d.mode] || 'b-missing');
   modeBadge.textContent = d.mode === 'none' ? 'no iPhone seen' : d.mode.replace('_', ' ').toUpperCase();
@@ -265,6 +290,7 @@ function render(s) {
       <dt>Bus / device / path</dt><dd>${esc(dv.busnum || '?')} / ${esc(dv.devnum || '?')} / ${esc(dv.devpath || '?')}</dd>
       <dt>USB version / speed</dt><dd>${esc(dv.usb_version || '?')} / ${esc(dv.speed_mbps || '?')} Mbps</dd>
       <dt>Controller</dt><dd>${esc(dv.controller || 'unknown')}</dd>
+      <dt>iOS firmware</dt><dd>${(s.host.ios_info && s.host.ios_info.available) ? esc(Object.entries(s.host.ios_info.fields).map(([k,v]) => k + '=' + v).join(' · ')) : esc((s.host.ios_info || {}).reason || 'not queried')}</dd>
       <dt>Device node</dt><dd>${esc((dv.device_node||{}).path || 'unknown')} ${(dv.device_node||{}).exists ? ((dv.device_node||{}).readable ? '· readable' : '· not readable') + ' ' + ((dv.device_node||{}).writable ? '· writable' : '· not writable') : '· not present'}</dd>
     </dl>` : `<div class="mode none">${esc(d.label)}</div><div class="muted" style="margin-top:.4rem">${esc(d.next_step)}</div>`;
 

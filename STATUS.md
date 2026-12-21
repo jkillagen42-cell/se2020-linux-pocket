@@ -10,6 +10,17 @@ Legend:
 - **EXPERIMENTAL** — implemented but not proven on hardware.
 - **UNAVAILABLE** — blocked by upstream or platform limits today.
 
+## Work completed on 2026-12-22 (OS-independent objective)
+
+- Objective changed from "Linux first" to "the most reliable, functional and independently usable OS for this phone". Both paths are kept separate.
+- Added `launcher/options.py`, `se2020-linux options` and the first panel section: nine OS candidates ranked by evidence for boot, touch, charging, networking, applications, performance, independent boot and recoverability. Current stock iOS ranks first; no alternative OS has a verified D79 boot.
+- Added a read-only `ideviceinfo` query to `launcher/diag.py` for exact model, iOS version, build and hardware model (whitelisted fields only; serial, UDID and ECID are never returned).
+- Added `scripts/qualify-host.sh` and `make qualify`: read-only diagnostics, compile check, host doctor and status, saved under `logs/` with redaction.
+- New `docs/OS_OPTIONS.md`; updated `docs/RESEARCH.md` with the Orchard D79 page, Orchard `routes.toml`, Omarchy A, Nura (renamed postmarketOS), Ubuntu Touch, Android, Hoolock Linux, `usbliter8-arctic` and iOS 27.3.1 signing.
+- New blocker derived from upstream: Orchard's access routes do not cover iOS 26.5 on `t8030`, so the installer's "make room" step is expected to fail until a route is added.
+
+**Environment limit again:** this session also ran in a Cloud Hypervisor sandbox VM (hostname `eed4456uw9`, Ubuntu 24.04.5, kernel `7.0.0-38-generic`, 4 GB RAM, no `/sys/bus/usb`, no `lsusb`, no `lspci`, no `ideviceinfo`, no `orchard`, no kernel headers). **The physical iPhone was not visible. Live diagnostics on Wimblton were NOT run again.** The module was NOT compiled. No payload was sent, no module was loaded and no phone state changed.
+
 ## Work completed on 2026-12-21
 
 - Technical audit of the repository, Git history, `pc-trigger` sources, launcher, gates, recovery scripts and pinned inputs.
@@ -70,6 +81,20 @@ These are non-destructive connection checks only. No boot gate is passed.
 - On this host the iPhone is attached to the ASM1142 xHCI controller
   `0000:03:00.0`, not to the first xHCI controller. This is why controller
   selection in `pc-trigger` was fixed before the first trigger attempt.
+
+## OS options (evidence ranking, 2026-12-22)
+
+- **Stock iOS (installed 26.5, or signed 27.3.1):** the only option with every
+  feature working and independent boot. Keeping 26.5 is verified; updating to
+  27.3.1 is supported by Apple but not tested here, and is one-way.
+- **Orchard Minimal Alpine:** EXPERIMENTAL, blocked. Untested on D79, needs an
+  RP2350 board for pwned DFU, tethered boot, no access route for iOS 26.5.
+- **Orchard Omarchy A:** EXPERIMENTAL, blocked, heavier and A13 not confirmed.
+- **Tethered iOS jailbreak/downgrade:** REQUIRES RP2350 HARDWARE; loses activation,
+  Touch ID/passcode and Home Button on D79.
+- **postmarketOS/Nura, Ubuntu Touch, Android, Hoolock upstream:** UNAVAILABLE.
+
+Details: `docs/OS_OPTIONS.md`.
 
 ## Development paths
 

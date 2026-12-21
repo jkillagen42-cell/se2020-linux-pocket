@@ -1,6 +1,7 @@
-# Research record — 2026-12-21
+# Research record — updated 2026-12-22
 
-This file records external research for both development paths. It is not a
+This file records external research for the OS-independent objective and both
+development paths. It is not a
 hardware result. Sources were checked on 2026-12-21; upstream projects change,
 so re-check before relying on a version or a support claim.
 
@@ -84,6 +85,65 @@ From the surrealra1n / pwnerblu known-issues wiki and the A12–A13 tether notes
 - iOS 14–15 do not activate with current 18.x/26.x SEP.
 - Home Button does not work on iOS 13 and 15.
 - iPhone SE 2nd generation is listed as 13.4.1–16.6.1 tether-only.
+
+## Update 2026-12-22 — operating-system survey
+
+The objective is now the most reliable, functional OS for this phone. The full
+ranking and analysis are in `docs/OS_OPTIONS.md`; new facts found on 2026-12-22:
+
+- **Orchard D79 device page** (<https://orchardlinux.org/devices/iphone-se-2020/>):
+  *"Linux should install on the iPhone SE (2020) with Orchard, next to iOS."*
+  *"Should work, untested: everything it needs to install is in place, and nobody
+  has tried it on this model yet."* *"Should work: touch, Wi-Fi, Bluetooth and
+  sleep. Not yet: GPU, sound, microphone, camera, charging and rotation."*
+  *"Starts with `ibss`. Status: should install, untested."* The installer offered
+  is Omarchy A or Minimal Alpine.
+- **Orchard access routes** (`routes.toml`, checked 2026-12-22): the only access
+  routes that fit `t8030` are `amethyst` (iOS 12.0–13.7) and `dopamine`
+  (iOS 15.0–18.7.1 and 26.0–26.0.1). iOS 26.5 is not covered, so Orchard's
+  "make room" step has no route on a stock iOS 26.5 D79 today. Derived from
+  upstream files; not yet run on the phone.
+- **Orchard releases**: Orchard 0.4.5 (2026-12-15) records the first verified
+  Orchard boot on iPhone 11 (N104) over usbliter8. No A13 bring-up news after
+  2026-12-15 was found; dev/nightly builds run to 2026-12-18.
+- **Omarchy A** (<https://github.com/OrchardLinux/omarchy-a>): Arch Linux ARM +
+  Omarchy touch desktop, Orchard's own project. Releases 0.6.2 (2026-12-14)
+  and dev-20261218.1615 (2026-12-18). README lists confirmed installs on A7–A12;
+  **A13 is not in the confirmed list**.
+- **postmarketOS was renamed Nura** on 2026-09-27
+  (<https://postmarketos.org/blog/2026/09/27/nura-rename/>). Only an Apple
+  iPhone 11 (N104) page exists in testing state (USB networking and internal
+  storage work; touch, Wi-Fi, audio, camera, modem and FDE broken; needs an
+  RP2350 and custom Hoolock forks). No iPhone SE 2020 / D79 page exists.
+- **Ubuntu Touch**: UBports states it cannot be installed on an iPhone
+  (<https://ubports.com/switch-to-ubuntu-touch>, 2026-11-06).
+- **Android**: Project Sandcastle supports only iPhone 7 / 7+ / iPod touch 7G,
+  last active 2020, built on checkm8 (A5–A11).
+- **Hoolock Linux**: upstream supports A7–A11 and T2 only. A13 lives in
+  experimental forks (`yhavry`, `warp32767`) used by Orchard and Nura.
+- **Tethered iOS jailbreak**: `usbliter8-arctic` (MIT, created 2026-08-12,
+  Linux/macOS/Windows host, RP2350 required) lists iPhone SE 2 (`d79ap`,
+  `kernelcache.release.iphone12c`) as a device, but verified kernel offsets exist
+  only for iPhone 11 Pro and iPhone 11. No verified SE 2 offsets yet. No public
+  jailbreak covers iOS 27.
+- **Signing on 2026-12-21/22**: iPhone12,8 signs **iOS 27.3.1 (24C101,
+  2026-12-21)** and iOS 27.3 (24C69, 2026-12-14). All 26.x builds are unsigned.
+  Apple lists iOS 27 for iPhone SE (2nd generation). Updating from 26.5 is
+  one-way. No jailbreak covers iOS 27.x.
+
+### Additional sources for the 2026-12-22 update
+
+- <https://orchardlinux.org/devices/iphone-se-2020/>
+- <https://raw.githubusercontent.com/OrchardLinux/orchard/main/routes.toml>
+- <https://github.com/OrchardLinux/omarchy-a>
+- <https://postmarketos.org/blog/2026/09/27/nura-rename/>
+- <https://wiki.nura.eco/wiki/Apple_iPhone_11_(apple-n104)>
+- <https://ubports.com/switch-to-ubuntu-touch>
+- <https://projectsandcastle.org/status>
+- <https://theapplewiki.com/wiki/Hoolock_Linux>
+- <https://github.com/kaffeindecaf/usbliter8-arctic>
+- <https://support.apple.com/en-us/128058>
+- <https://api.ipsw.me/v4/device/iPhone12,8?type=ipsw>
 
 ## Sources
 

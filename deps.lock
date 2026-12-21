@@ -36,6 +36,19 @@ source_url = "https://github.com/JoshAtticus/usbliter8/tree/479dbbf4ad80e4a454e0
 rp2350_release = "https://github.com/JoshAtticus/usbliter8/releases/tag/rp2350"
 note = "Reference for the T8030 payload and producer/consumer protocol. The PC trigger is our own xHCI implementation."
 
+# Additional OS survey references checked on 2026-12-22. See docs/OS_OPTIONS.md.
+[research_references_2026_12_22]
+orchard_d79_page = "https://orchardlinux.org/devices/iphone-se-2020/ (should install, untested; nobody has tried it; GPU/sound/mic/camera/charging/rotation not yet)"
+orchard_routes = "https://raw.githubusercontent.com/OrchardLinux/orchard/main/routes.toml (t8030 access routes: amethyst iOS 12.0-13.7, dopamine iOS 15.0-18.7.1 and 26.0-26.0.1; iOS 26.5 not covered)"
+omarchy_a = "https://github.com/OrchardLinux/omarchy-a (0.6.2, 2026-12-14; dev-20261218.1615; confirmed installs A7-A12, not A13)"
+nura_rename = "https://postmarketos.org/blog/2026/09/27/nura-rename/"
+nura_iphone11 = "https://wiki.nura.eco/wiki/Apple_iPhone_11_(apple-n104) (testing; no D79 page; needs RP2350)"
+ubuntu_touch = "https://ubports.com/switch-to-ubuntu-touch (cannot install on iPhone)"
+project_sandcastle_status = "https://projectsandcastle.org/status (iPhone 7/7+/iPod touch 7G only)"
+hoolock_linux = "https://theapplewiki.com/wiki/Hoolock_Linux (A7-A11 and T2 only; A13 only in forks)"
+usbliter8_arctic = "https://github.com/kaffeindecaf/usbliter8-arctic (MIT; lists d79ap; verified offsets only for iPhone 11/11 Pro; tethered; RP2350)"
+ipsw_signing_2026_12_22 = "https://api.ipsw.me/v4/device/iPhone12,8?type=ipsw (iOS 27.3.1 24C101 signed 2026-12-21; iOS 27.3 24C69; all 26.x unsigned)"
+
 # Research references checked on 2026-12-21. Not downloaded or executed by this
 # repository. Details and caveats are in docs/RESEARCH.md.
 [research_references_2026_12_21]

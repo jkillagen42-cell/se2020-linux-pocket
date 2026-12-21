@@ -4,14 +4,18 @@ Read this before changing anything in this repository.
 
 ## What this project is
 
-Two separate paths for an iPhone SE 2020 (`iPhone12,8`, D79, A13/T8030):
+The objective is the most reliable, functional and independently usable
+operating system for an iPhone SE 2020 (`iPhone12,8`, D79, A13/T8030). No OS or
+desktop is fixed. Two paths are kept separate:
 
-- **Path A** — native Linux (Orchard + Alpine + XFCE + Onboard). Documented in
-  `docs/BOOT_CHAIN.md`, `docs/PC_ONLY_FEASIBILITY.md`.
+- **Path A** — native Linux (Orchard + Minimal Alpine / Omarchy A). Documented
+  in `docs/OS_OPTIONS.md`, `docs/BOOT_CHAIN.md`, `docs/PC_ONLY_FEASIBILITY.md`.
 - **Path B** — retain iOS, downgrade and jailbreak research. Documented in
   `docs/IOS_JAILBREAK.md`, `docs/RESEARCH.md`.
 
-Both prioritise a PC-only solution with no extra purchased hardware.
+Both prioritise a PC-only solution with no extra purchased hardware. Never
+artificially restrict the project to Linux if another OS has better verified
+compatibility, and never claim an OS works without evidence.
 
 ## Hard rules
 
@@ -56,6 +60,9 @@ Use these words exactly:
   destructive action may be added.
 - `launcher/research.py` — researched facts with sources. Update only from
   sources with a date.
+- `launcher/options.py` — OS candidates, scores, weights and ranking. Scores are
+  evidence judgements, not hardware results. Keep `docs/OS_OPTIONS.md` in sync
+  with the computed ranking.
 - `pc-trigger/` — kernel module and payload test. Never auto-load it.
 - `scripts/`, `host/` — shell scripts; CI runs `shellcheck -x -S error`.
 - `rootfs/` — phone desktop configuration, installed only over `orchard push`.
@@ -68,6 +75,8 @@ make -C pc-trigger test          # needs kernel headers; compile + payload test
 python3 -m py_compile launcher/*.py scripts/dfu-guide.py
 bash scripts/package-release.sh && (cd dist && sha256sum -c *.sha256)
 python3 launcher/diag.py --device-only   # safe live check on Wimblton
+bash scripts/qualify-host.sh             # read-only qualification, saves a redacted log
+python3 launcher/se2020.py options       # OS ranking text
 ```
 
 ## Upstream pins

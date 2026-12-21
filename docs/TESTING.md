@@ -33,7 +33,13 @@ python3 launcher/diag.py --json --redact # machine-readable, serial removed
 python3 launcher/diag.py --build-check   # compile payload test + module, never load
 python3 launcher/diag.py --watch --wait-dfu   # live mode change monitor
 python3 launcher/diag.py --save-log      # redacted report under logs/
+bash scripts/qualify-host.sh             # or: make qualify — diagnostics + compile check + doctor + status
+se2020-linux options                     # OS ranking text
 ```
+
+When `ideviceinfo` is installed and the phone is in normal iOS mode, `diag.py`
+also prints `ProductType`, `ProductVersion`, `BuildVersion` and `HardwareModel`.
+It never prints serial, UDID or ECID.
 
 Modes from `diag.py`: `normal` (05ac:12a8), `recovery` (05ac:1281), `dfu`
 (05ac:1227 without a valid PWND tag), `pwned_dfu` (05ac:1227 with `CPID:8030`

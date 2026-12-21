@@ -284,6 +284,47 @@ def detect_iphone(sysfs: str = "/sys", serial_override: str | None = None) -> di
     }
 
 
+IOS_INFO_KEYS = (
+    "ProductType", "ProductVersion", "BuildVersion", "HardwareModel",
+    "CPUArchitecture", "DeviceClass", "DeviceName",
+)
+
+
+def query_ios_info(iphone: dict[str, Any], runner: Callable[..., Any] | None = None) -> dict[str, Any]:
+    """Read-only libimobiledevice query for model and firmware.
+
+    Only whitelisted, non-secret fields are kept. Serial, UDID and ECID are
+    never returned. This works only when iOS is running and the PC is trusted.
+    """
+    if not iphone.get("present") or iphone.get("mode") != "normal":
+        return {"available": False, "fields": {},
+                "reason": "ideviceinfo needs the phone in normal iOS mode"}
+    if not _which("ideviceinfo"):
+        return {"available": False, "fields": {},
+                "reason": "ideviceinfo is not installed (run host/setup-wimbledon.sh)"}
+    run = runner or subprocess.run
+    try:
+        proc = run(["ideviceinfo"], capture_output=True, text=True, timeout=8)
+    except Exception as exc:  # noqa: BLE001 - any tool failure is reported, not raised
+        return {"available": False, "fields": {}, "reason": f"ideviceinfo failed: {exc}"}
+    if getattr(proc, "returncode", 1) != 0:
+        return {"available": False, "fields": {},
+                "reason": "ideviceinfo returned no data (phone locked or not trusted)"}
+    fields: dict[str, str] = {}
+    for line in str(getattr(proc, "stdout", "")).splitlines():
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key = key.strip()
+        if key in IOS_INFO_KEYS:
+            fields[key] = value.strip()
+    return {
+        "available": bool(fields),
+        "fields": fields,
+        "reason": "" if fields else "no expected fields returned",
+    }
+
+
 def pci_usb_controllers(sysfs: str = "/sys") -> list[dict[str, Any]]:
     controllers: list[dict[str, Any]] = []
     for cls_path in sorted(glob.glob(os.path.join(sysfs, "bus", "pci", "devices", "*", "class"))):
@@ -348,6 +389,7 @@ def host_snapshot(sysfs: str = "/sys") -> dict[str, Any]:
         "udev_rules": sorted(set(udev_rules)),
         "controllers": controllers,
         "iphone": iphone,
+        "ios_info": query_ios_info(iphone),
         "usb_devices": usb_devices,
     }
 
@@ -477,6 +519,14 @@ def format_report(snapshot: dict[str, Any], compat: dict[str, Any] | None = None
             lines.append(f"Device node: {node.get('path', 'unknown')} (not present)")
         ctrl = dev.get("controller")
         lines.append(f"USB controller: {ctrl or 'unknown'}")
+    ios = snapshot.get("ios_info") or {}
+    if ios.get("available"):
+        fields = ios.get("fields", {})
+        lines.append(
+            "iOS firmware: " + "  ".join(f"{key}={fields[key]}" for key in IOS_INFO_KEYS if key in fields)
+        )
+    elif ios.get("reason"):
+        lines.append(f"iOS firmware: {ios['reason']}")
     lines.append(f"Next step: {iphone.get('next_step')}")
     lines.append("")
     lines.append("USB controllers (xHCI)")

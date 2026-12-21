@@ -95,6 +95,7 @@ iPhone SE 2020 Linux pocket computer — Wimbledon
 14  Open the graphical project panel (local web page)
 15  Open the graphical DFU guide (local web page)
 16  Research and feasibility summary (Paths A and B)
+17  Operating-system options and evidence ranking
  0  Quit
 
 Items marked (phone) require the physical iPhone SE 2020.
@@ -137,6 +138,12 @@ def show_research() -> None:
             print(f"  - {item['name']}: {item['status']}")
     print("\nPC-only trigger:", research.PC_ONLY_FEASIBILITY["status"])
     print("Full sources: docs/RESEARCH.md")
+
+
+def show_options() -> None:
+    import options
+
+    print(options.summary_text())
 
 
 def recovery_menu() -> None:
@@ -202,6 +209,8 @@ def menu() -> int:
             _run("scripts/guide-dfu.sh")
         elif choice == "16":
             show_research()
+        elif choice == "17":
+            show_options()
         else:
             print("Unknown choice.")
 
@@ -238,6 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("panel", help="open the unified graphical project panel")
     sub.add_parser("guide", help="open the graphical DFU guide")
     sub.add_parser("research", help="show research status for both paths")
+    sub.add_parser("options", help="show operating-system options ranked by evidence")
     return parser
 
 
@@ -308,6 +318,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run("scripts/guide-dfu.sh")
     if args.command == "research":
         show_research()
+        return 0
+    if args.command == "options":
+        show_options()
         return 0
     if args.command == "clear-state":
         from state import clear

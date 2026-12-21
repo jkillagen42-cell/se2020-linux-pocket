@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Change objective to the most reliable, functional, independently usable OS
+  for the iPhone SE 2020. Add `launcher/options.py`, `se2020-linux options` and
+  an OS options section in the panel with an evidence ranking of nine options
+  (stock iOS first; no alternative OS verified on D79) and a lightweight-vs-
+  desktop analysis. Add `docs/OS_OPTIONS.md`.
+- Add read-only `ideviceinfo` firmware query to `launcher/diag.py` (model, iOS
+  version, build, hardware model; serial/UDID/ECID never returned).
+- Add `scripts/qualify-host.sh` and `make qualify` for read-only host and phone
+  qualification with a redacted saved report.
+- Update `docs/RESEARCH.md` with Orchard's D79 page, Orchard `routes.toml`
+  (no access route for iOS 26.5 on t8030), Omarchy A, Nura, Ubuntu Touch,
+  Android, Hoolock Linux, usbliter8-arctic and iOS 27.3.1 signing.
+- Add `tests/unit/test_options.py` (9 tests).
+
 - Add `launcher/diag.py`: read-only USB/host diagnostics that separate normal iOS
   mode, Recovery Mode, plain DFU and verified pwned DFU (`CPID:8030` +
   `PWND:[usbliter8]`), list xHCI controllers and quirks, check tools and udev

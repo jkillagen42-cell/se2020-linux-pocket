@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-.PHONY: test test-python test-module phone-test package clean install-launcher host-setup
+.PHONY: test test-python test-module phone-test package clean install-launcher host-setup qualify
 
 test: test-python test-module
 
@@ -26,3 +26,6 @@ install-launcher:
 
 host-setup:
 	bash host/setup-wimbledon.sh
+
+qualify:
+	bash scripts/qualify-host.sh

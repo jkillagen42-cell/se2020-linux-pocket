@@ -1,6 +1,6 @@
 # iPhone SE 2020 Linux Pocket Computer
 
-Turn an iPhone SE 2020 (`iPhone12,8`, D79, Apple A13/T8030) into a dedicated, tethered Linux pocket computer using only a Linux PC and a USB cable — or keep iOS and research a downgrade/jailbreak route. The project keeps these two paths separate.
+Find and test the most reliable, functional and independently usable operating system for an iPhone SE 2020 (`iPhone12,8`, D79, Apple A13/T8030). The objective is operating-system independent: no OS, desktop or App Store is required. Two research paths are kept separate: native Linux and retaining iOS. See [`docs/OS_OPTIONS.md`](docs/OS_OPTIONS.md) for the evidence ranking.
 
 This repository is for **Wimbledon**, a Zorin OS 18.2 host (Ubuntu 24.04 base, Linux 7.0) with an AMD Ryzen 7 2700, 16 GB RAM and an NVIDIA RTX 2070. The RTX is not required by this board; the Linux desktop is CPU-rendered.
 
@@ -16,6 +16,8 @@ This repository is for **Wimbledon**, a Zorin OS 18.2 host (Ubuntu 24.04 base, L
 ## What is proven — and what is not
 
 Nothing in this repository has been tested on a physical iPhone yet. Read [`STATUS.md`](STATUS.md) before using anything destructive.
+
+**Evidence-based answer today (2026-12-22):** no alternative OS has a verified boot on this board. The only reliable configuration is the installed stock iOS (keep 26.5, or update to the signed iOS 27.3.1). Orchard lists D79 as installable but untested, needs an RP2350 board for pwned DFU, and its access routes do not cover iOS 26.5. If a minimal Linux is wanted later, Orchard Minimal Alpine is the best candidate to test — not a full desktop. Rank all options with `se2020-linux options`.
 
 The important open item is the boot entry. Orchard lists D79 as installable, but Orchard's A13 boot route uses `usbliter8`, which uses an RP2350 board. This repository builds a PC-only `usbliter8`-style trigger for the Linux PC. **No public, verified PC-only A13 trigger exists**; the xHCI transport in `pc-trigger/` is unverified.
 
@@ -60,6 +62,8 @@ se2020-linux guide          # or: bash scripts/guide-dfu.sh
 # Existing action menu and gates
 se2020-linux menu
 se2020-linux status
+se2020-linux options        # OS options ranked by evidence, with blockers
+make qualify                # read-only host + phone qualification, saves a redacted log
 ```
 
 The panel has sections for device information, host compatibility, DFU
@@ -86,6 +90,7 @@ docs/       host, boot-chain, compatibility, feasibility, jailbreak, testing, re
 - [`STATUS.md`](STATUS.md) — host and phone state, phase status.
 - [`AGENTS.md`](AGENTS.md) — rules for automated agents working in this repository.
 - [`HANDOVER.md`](HANDOVER.md) — current handover and exact physical test steps.
+- [`docs/OS_OPTIONS.md`](docs/OS_OPTIONS.md) — OS-independent ranking, evidence, lightweight versus desktop analysis, blockers.
 - [`docs/RESEARCH.md`](docs/RESEARCH.md) — external research, sources, upstream state.
 - [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) — USB modes, host and controller compatibility.
 - [`docs/PC_ONLY_FEASIBILITY.md`](docs/PC_ONLY_FEASIBILITY.md) — exploit analysis and risks.

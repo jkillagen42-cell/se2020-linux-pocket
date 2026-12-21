@@ -1,3 +1,37 @@
+# Handover — updated 2026-12-22
+
+## Update 2026-12-22 (OS-independent objective)
+
+- **Objective:** the most reliable, functional, independently usable OS for the
+  iPhone SE 2020. No OS or desktop is required.
+- **Answer from evidence:** stock iOS is the only option where everything works
+  and boot is independent. Keep iOS 26.5 (verified) or update to signed
+  iOS 27.3.1 (Apple-supported, one-way, not tested here). No alternative OS has
+  a verified D79 boot. Orchard Minimal Alpine is the best Linux candidate to
+  test, but it is untested on D79, needs an RP2350 board for pwned DFU, and
+  Orchard's access routes do not cover iOS 26.5.
+- **Added:** `launcher/options.py`, `se2020-linux options`, OS options section
+  in the panel, read-only `ideviceinfo` query in `launcher/diag.py`,
+  `scripts/qualify-host.sh` (`make qualify`), `docs/OS_OPTIONS.md`, updated
+  `docs/RESEARCH.md`.
+- **Tests:** 36 Python unit tests pass (9 new); payload test, py_compile,
+  shell syntax, panel smoke test and release checksum pass.
+- **Not done:** this session again ran in a Cloud Hypervisor VM (`eed4456uw9`)
+  with no USB bus, no `ideviceinfo`, no `orchard` and no kernel headers. No live
+  phone diagnostics ran. No module was loaded. No payload was sent. iOS was not
+  touched. No gate was recorded.
+- **Physical steps for the user on Wimblton (all read-only):**
+  1. `make qualify` — runs diagnostics, compile check, host doctor and status;
+     writes a redacted log under `logs/`. Expect `05ac:12a8`, controller
+     `0000:03:00.0` (ASM1142 `1b21:1242`), and `iPhone12,8` / iOS 26.5 / 23F77
+     from `ideviceinfo`.
+  2. `se2020-linux options` — check the ranking and blockers.
+  3. `se2020-linux panel` — view the OS options section.
+  4. Back up the phone before any further step (`idevicebackup2`).
+- **Decision needed:** keep iOS 26.5, or update to iOS 27.3.1 (one-way), or
+  wait for Orchard to publish a D79 test and an iOS 26.5 access route. An
+  Orchard install cannot proceed on this phone today without those.
+
 # Handover — 2026-12-21
 
 ## State of the repository
