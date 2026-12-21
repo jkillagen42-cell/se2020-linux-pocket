@@ -184,11 +184,11 @@ MODULE_PARM_DESC(timeout_ms, "timeout for one xHCI event in milliseconds");
 module_param(bdf, charp, 0444);
 MODULE_PARM_DESC(bdf, "xHCI PCI address domain:bus:slot.function; empty selects the controller with the Apple DFU device");
 module_param(result, int, 0444);
-MODULE_PARM_DESC(result, "1=pwn sequence sent, 2=not pwned, 3=address only, negative=error");
+MODULE_PARM_DESC(result, "1=sequence sent (verify PWND separately), 2=reserved, 3=address only, negative=error");
 module_param_string(detail, detail, sizeof(detail), 0444);
 MODULE_PARM_DESC(detail, "short diagnostic of the last run");
 
-static void host_set_detail(const char *fmt, ...)
+static void __printf(1, 2) host_set_detail(const char *fmt, ...)
 {
     va_list args;
 
@@ -375,10 +375,17 @@ static int host_setup_short_impl(struct xhci_short_host *h, const void *setup,
 {
     u32 setup_dw[2] = { 0, 0 };
     u32 flags = TRB_TYPE(TRB_TYPE_SETUP) | TRB_IDT;
+    size_t needed = with_status ? 2 : 1;
     int ret;
 
     if (!h || !setup || (len != 4 && len != 8))
         return -EINVAL;
+
+    /* Reserve an 8-byte setup packet: never leave a partial transfer on the ring. */
+    if (g_host->xfer_enq + needed > XHCI_XFER_TRBS) {
+        host_set_detail("transfer ring full before setup");
+        return -EOVERFLOW;
+    }
 
     memcpy(setup_dw, setup, len);
 
@@ -456,6 +463,10 @@ static int host_control(struct se2020_usb *usb, const void *setup, void *data,
 
     if (!setup)
         return -EINVAL;
+    if (g_host->xfer_enq + 2 > XHCI_XFER_TRBS) {
+        host_set_detail("transfer ring full before control request");
+        return -EOVERFLOW;
+    }
 
     memcpy(setup_dw, setup, XHCI_SETUP_LEN);
     ret = host_xfer_add(setup_dw[0], setup_dw[1],
