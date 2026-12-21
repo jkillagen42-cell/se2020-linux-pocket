@@ -4,18 +4,24 @@ The tests are split by what they can prove.
 
 ## Host-only
 
-`tests/unit/` runs without a phone and `tests/unit/test_gates.py`,
-`test_state.py` and `test_launcher.py` check the launcher gate rules and state
-file. `pc-trigger/tests/test_t8030.c` checks the payload math and the two T8030
-bootstrap array sizes. It does **not** prove that any iPhone boots.
+`tests/unit/` runs without a phone: 57 tests on 2026-12-21 cover the launcher
+gate rules and state file, diagnostics and simulated USB devices
+(`test_diag.py`), OS options (`test_options.py`), capability split
+(`test_capabilities.py`), qualification reports (`test_qualify.py`), the DFU
+guide and the launcher parser. `pc-trigger/tests/test_t8030.c` checks payload
+math, payload sizes and that every exploit write fits its fixed buffer. It does
+**not** prove that any iPhone boots.
 
 ```sh
 make test-python
-make -C pc-trigger test
+make -C pc-trigger test-payload
+python3 launcher/diag.py --self-test     # 20 simulated USB/device scenarios
 ```
 
-`make test-module` compiles the xHCI kernel module on Wimbledon and proves it
-builds against the running kernel headers. It does not load or test the module.
+`make module-check` (or `bash scripts/kernel-build-env.sh --build`) compiles
+the xHCI kernel module against isolated pinned 7.0.0-38 headers with `W=1` and
+zero warnings. `make test-module` compiles against the running headers on
+Wimblton. Neither loads or tests the module.
 
 ## Physical iPhone
 
