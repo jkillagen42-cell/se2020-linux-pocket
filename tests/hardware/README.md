@@ -3,6 +3,13 @@
 These tests require the physical `iPhone12,8` (D79, A13/T8030) plus Wimbledon and
 a USB cable. They are not CI tests. Record only what you actually observe.
 
+## Before Gate 1 — read-only qualification on Wimblton
+
+Run `bash scripts/qualify-wimbledon.sh` (or `se2020-linux qualify`) with the
+phone attached in normal iOS mode. It is read-only, never loads a module and
+never resets USB. Check the saved redacted report under `logs/qualify-*.txt` and
+follow its recovery instructions if anything fails.
+
 ## Gate 1 — pwned DFU
 
 1. Put the iPhone in DFU mode. `scripts/guide-dfu.sh` starts a graphical
