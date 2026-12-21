@@ -24,17 +24,37 @@ checksum check. `make test` itself does not run those.
 `make test` is allowed to pass without a phone. It does not prove pwned DFU,
 touch, Wi-Fi, storage or desktop behavior.
 
+In a VM without `/lib/modules/$(uname -r)/build`, use
+`bash scripts/kernel-build-env.sh --build` (or `make module-check`). It
+downloads the pinned Ubuntu 7.0.0-38 headers into `build/kernel-env/`, checks
+SHA-256, builds with `W=1` and never loads the module. `pc-trigger/tests/test_t8030.c`
+checks the payload sizes/hash math and that every exploit write fits its fixed
+array (`se2020_slot`).
+
+Simulated devices are not hardware results. `diag.self_test()` creates temporary
+sysfs trees for: none, normal iOS, all four recovery PIDs, plain DFU, pwned DFU,
+wrong CPID, wrong PWND tag, CPID only, other Apple, non-Apple skipped, DFU
+preferred over iOS, multiple xHCI controllers, ASM1142 quirk and full serial/ECID
+redaction.
+
 ## Read-only live checks on Wimbledon (no exploit, no writes)
 
 ```sh
 python3 launcher/diag.py                 # full report: port, mode, controller, tools
 python3 launcher/diag.py --device-only   # one line: mode and next step
-python3 launcher/diag.py --json --redact # machine-readable, serial removed
+python3 launcher/diag.py --json --redact # machine-readable, every USB serial removed
+python3 launcher/diag.py --self-test     # 20 simulated USB/device scenarios, no hardware
 python3 launcher/diag.py --build-check   # compile payload test + module, never load
 python3 launcher/diag.py --watch --wait-dfu   # live mode change monitor
 python3 launcher/diag.py --save-log      # redacted report under logs/
-bash scripts/qualify-host.sh             # or: make qualify — diagnostics + compile check + doctor + status
+bash scripts/qualify-wimbledon.sh        # one-click read-only qualification + recovery report
+bash scripts/qualify-host.sh             # backwards-compatible wrapper for the same utility
+make qualify                             # same one-click utility
+se2020-linux qualify                     # same utility from the launcher
 se2020-linux options                     # OS ranking text
+se2020-linux capabilities                # verified versus experimental split
+make module-check                        # rootless isolated header setup + W=1 module compile
+make test-payload                        # payload math, provenance sizes, buffer bounds
 ```
 
 When `ideviceinfo` is installed and the phone is in normal iOS mode, `diag.py`

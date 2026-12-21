@@ -43,18 +43,30 @@ See `docs/PC_ONLY_FEASIBILITY.md` for the full feasibility analysis.
 
 ## Build compatibility
 
-- `make -C pc-trigger` needs `/lib/modules/$(uname -r)/build`. Without matching headers it cannot build.
-- `gcc -std=gnu11 -Wall -Wextra -I pc-trigger -o test_payloads pc-trigger/tests/test_t8030.c` builds the payload test without kernel headers.
-- `python3 launcher/diag.py --build-check` runs both checks and reports whether `se2020_xhci` is loaded. It never loads the module.
-- `make -C pc-trigger test` compiles the module and then runs the payload test. It does not load the module.
+- `make -C pc-trigger` needs `/lib/modules/$(uname -r)/build`.
+- `bash scripts/kernel-build-env.sh --build` (or `make module-check`) builds in
+  an isolated rootless environment: it uses the installed headers on Wimblton,
+  or downloads the pinned Ubuntu `7.0.0-38-generic` header packages from
+  `deps.lock`, verifies SHA-256 and extracts them under `build/kernel-env/`.
+  No apt or sudo is needed.
+- `make -C pc-trigger test-payload` builds and runs the payload math/provenance/
+  bounds test without kernel headers.
+- `python3 launcher/diag.py --build-check` runs both checks (it uses isolated
+  headers under `build/kernel-env/` when native headers are absent) and reports
+  whether `se2020_xhci` is loaded. It never loads the module.
+- `make -C pc-trigger test` compiles the module against native headers and then
+  runs the payload test. It does not load the module.
 
-## Environment used for this development session
+## Environment used for the 2026-12-21 cloud session
 
-The 2026-12-21 development session ran in a sandbox VM: Ubuntu 24.04.5,
-kernel `7.0.0-38-generic`, vendor `Cloud Hypervisor`, no `/sys/bus/usb`, no
-`/dev/bus/usb`, no `lsusb`, no `lspci`, no kernel headers. Live phone
-diagnostics and the module compile could not run there. They are implemented
-and unit-tested with a fake sysfs tree, and they must be run on Wimblton.
+Ubuntu 24.04.5, kernel `7.0.0-38-generic`, vendor `Cloud Hypervisor`, no
+`/sys/bus/usb`, no `/dev/bus/usb`, no `lsusb`, no `lspci`, no `ideviceinfo`, no
+`orchard`, no `sudo`. Kernel headers were obtained rootless from the Ubuntu
+archive and verified; the module compiled with `W=1` and 0 warnings. Live phone
+diagnostics were not run. Simulated-device self-tests, unit tests, the panel in
+headless browser at 1024 px and 390 px and the qualification report were run.
+The one-click report and module compile must still be confirmed on Wimblton; see
+`docs/OUTSTANDING.md`.
 
 ## Limits
 
