@@ -1,6 +1,7 @@
+import contextlib
+import io
 import json
 import os
-import stat
 import sys
 import tempfile
 import unittest
@@ -16,7 +17,7 @@ import research  # noqa: E402
 
 
 def make_fake_sysfs(root: Path, product=None, serial="", bdf="0000:03:00.0") -> Path:
-    """Build a minimal sysfs tree with one xHCI controller and one USB device."""
+    """Build a minmal sysfs tree with one xHCI controller and one USB device."""
     sysfs = root / "sys"
     dev = sysfs / "bus" / "usb" / "devices" / "3-1"
     if product is not None:
@@ -75,6 +76,52 @@ class DiagTests(unittest.TestCase):
         sysfs = make_fake_sysfs(self.root, "1281", "")
         self.assertEqual(diag.detect_iphone(str(sysfs))["mode"], "recovery")
 
+    def test_every_recovery_product_id(self):
+        for index, product in enumerate(("1280", "1281", "1282", "1283")):
+            sysfs = make_fake_sysfs(self.root / f"r{index}", product, "")
+            result = diag.detect_iphone(str(sysfs))
+            self.assertEqual(result["mode"], "recovery", product)
+            self.assertTrue(result["present"])
+
+    def test_other_apple_and_non_apple_devices(self):
+        other = make_fake_sysfs(self.root / "other", "1337", "")
+        self.assertEqual(diag.detect_iphone(str(other))["mode"], "other_apple")
+        sysfs = self.root / "logitech" / "sys"
+        diag._fake_device_tree(sysfs, "3-1", "046d", "c52b", "DOGLESERIAL")
+        result = diag.detect_iphone(str(sysfs))
+        self.assertFalse(result["present"])
+        self.assertEqual(result["mode"], "none")
+
+    def test_pwned_requires_both_cpid_8030_and_exact_tag(self):
+        wrong_cpid = make_fake_sysfs(self.root / "cpid", "1227", "CPID:8020 PWND:[usbliter8]")
+        self.assertEqual(diag.detect_iphone(str(wrong_cpid))["mode"], "dfu")
+        cpid_only = make_fake_sysfs(self.root / "onlycpid", "1227", "CPID:8030")
+        self.assertEqual(diag.detect_iphone(str(cpid_only))["mode"], "dfu")
+        tag_only = make_fake_sysfs(self.root / "onlytag", "1227", "PWND:[usbliter8]")
+        self.assertEqual(diag.detect_iphone(str(tag_only))["mode"], "dfu")
+        lower = make_fake_sysfs(self.root / "lower", "1227", "cpid:8030 pwnd:[usbliter8]")
+        result = diag.detect_iphone(str(lower))
+        self.assertEqual(result["mode"], "pwned_dfu")
+        self.assertEqual(result["cpid"], "8030")
+        self.assertEqual(result["pwnd"], "usbliter8")
+
+    def test_multiple_apple_devices_prefer_dfu(self):
+        sysfs = self.root / "multi" / "sys"
+        diag._fake_device_tree(sysfs, "3-1", "05ac", "12a8", "NORMAL")
+        diag._fake_device_tree(sysfs, "3-2", "05ac", "1227", "CPID:8030 PWND:[usbliter8]")
+        self.assertEqual(diag.detect_iphone(str(sysfs))["mode"], "pwned_dfu")
+
+    def test_multiple_controllers_and_quirk(self):
+        sysfs = self.root / "ctrl" / "sys"
+        diag._fake_device_tree(sysfs, "3-1", "05ac", "12a8", "NORMAL")
+        diag._fake_device_tree(sysfs, "2-1", "046d", "c52b", "", bdf="0000:00:14.0",
+                               pci_id=("0x8086", "0xa36d", "0x0c0330"))
+        snap = diag.host_snapshot(str(sysfs))
+        self.assertEqual([c["pci_id"] for c in snap["controllers"]], ["8086:a36d", "1b21:1242"])
+        notes = " ".join(n for c in diag.assess_trigger_compatibility(snap["controllers"])["controllers"]
+                         for n in c["notes"])
+        self.assertIn("ASM1142", notes)
+
     def test_plain_dfu_is_not_pwned(self):
         sysfs = make_fake_sysfs(self.root, "1227", "CPID:8030 ECID:0001")
         result = diag.detect_iphone(str(sysfs))
@@ -97,6 +144,30 @@ class DiagTests(unittest.TestCase):
         self.assertNotIn("0000803000009999", diag.format_report(snap, redact=True))
         report = diag.format_report(snap, diag.assess_trigger_compatibility(snap["controllers"]))
         self.assertIn("Normal iOS mode", report)
+
+    def test_redact_snapshot_removes_serial_from_every_usb_entry(self):
+        sysfs = self.root / "redact" / "sys"
+        diag._fake_device_tree(sysfs, "3-1", "05ac", "1227",
+                               "CPID:8030 ECID:HIDDENCHIP PWND:[usbliter8]")
+        diag._fake_device_tree(sysfs, "3-2", "046d", "c52b", "HIDDENSERIAL")
+        snap = diag.host_snapshot(str(sysfs))
+        redacted = json.dumps(diag.redact_snapshot(snap))
+        self.assertNotIn("HIDDENCHIP", redacted)
+        self.assertNotIn("HIDDENSERIAL", redacted)
+        self.assertIn("<redacted>", redacted)
+        # The CLI --json --redact path must redact the USB list too.
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = diag.main(["--sysfs", str(sysfs), "--json", "--redact"])
+        self.assertEqual(code, 0)
+        output = buffer.getvalue()
+        self.assertNotIn("HIDDENCHIP", output)
+        self.assertNotIn("HIDDENSERIAL", output)
+
+    def test_simulated_device_self_test_passes(self):
+        rows = diag.self_test()
+        self.assertGreaterEqual(len(rows), 20)
+        self.assertTrue(all(row["ok"] for row in rows), [row for row in rows if not row["ok"]])
 
     def test_controller_assessment_lists_quirk(self):
         sysfs = make_fake_sysfs(self.root, "1227", "")
@@ -124,10 +195,28 @@ class DiagTests(unittest.TestCase):
         self.assertEqual(state["gates"]["blockers"], [
             "pwned-dfu", "ram-touch", "ram-wifi", "ram-storage", "disk-desktop",
         ])
+        self.assertEqual(state["capabilities"]["verified_count"], 1)
+        self.assertGreaterEqual(len(state["recovery"]), 6)
         page = panel.PAGE
         for section in ("sec-device", "sec-host", "sec-dfu", "sec-exploit", "sec-linux",
-                        "sec-ios", "sec-backup", "sec-hw", "sec-logs", "sec-status"):
+                        "sec-ios", "sec-backup", "sec-hw", "sec-logs", "sec-status",
+                        "sec-caps", "sec-qualify", "sec-recovery"):
             self.assertIn(section, page)
+
+    def test_panel_read_report_stays_under_logs(self):
+        tmp = self.root / "panelroot"
+        (tmp / "logs").mkdir(parents=True)
+        (tmp / "logs" / "diag-test.txt").write_text("safe report\n", encoding="utf-8")
+        (tmp / "state").mkdir()
+        (tmp / "state" / "results.json").write_text("secret", encoding="utf-8")
+        with mock.patch.object(panel, "ROOT", tmp):
+            text, error = panel.read_report("logs/diag-test.txt")
+            self.assertEqual(error, "")
+            self.assertIn("safe report", text)
+            for bad in ("logs/../state/results.json", "README.md", "logs/other.txt", "logs/../../outside.txt"):
+                text, error = panel.read_report(bad)
+                self.assertEqual(text, "")
+                self.assertTrue(error)
 
     def test_research_marks_both_paths_without_claiming_success(self):
         self.assertEqual(research.PATH_A["status"], research.EXPERIMENTAL)
