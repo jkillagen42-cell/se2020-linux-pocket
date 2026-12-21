@@ -3,7 +3,7 @@
 Erasing iOS is a one-way operation for the phone's iOS 26.5 installation. Apple
 now signs newer iOS builds. The iPhone SE 2020's current signed IPSW should be
 downloaded and verified before a restore. On 2026-12-21 the signed builds for
-`iPhone12,8` were **iOS 27.3.1 (24C101)** and **iOS 27.3.1 (24C101)**. iOS 27.2.1
+`iPhone12,8` were **iOS 27.3.1 (24C101)** and **iOS 27.3 (24C69)**. iOS 27.2.1
 (24B156) and all 26.x builds are unsigned.
 
 ## One-click qualification and recovery report
