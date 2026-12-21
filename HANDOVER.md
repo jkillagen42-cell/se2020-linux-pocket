@@ -1,4 +1,37 @@
-# Handover — updated 2026-12-22
+# Handover — updated 2026-12-21 (cloud session) and 2026-12-22 (earlier notes)
+
+## Update 2026-12-21 — kernel build, audit, tests, qualification, GUI, live re-check
+
+- **Kernel build environment:** `scripts/kernel-build-env.sh` (rootless) downloads
+  pinned Ubuntu `7.0.0-38-generic` headers into `build/kernel-env/`, verifies
+  SHA-256 and extracts with `dpkg-deb`. No apt/sudo/network assumptions beyond
+  the Ubuntu archive.
+- **Module:** `pc-trigger/se2020_xhci.ko` compiled against the isolated headers
+  with `W=1`: 0 warnings, vermagic `7.0.0-38-generic`, 539,264 bytes. Payload
+  headers match pinned upstream `479dbbf`; buffer bounds tested. Fixes and audit
+  notes are in `docs/MODULE_AUDIT.md`. **Not loaded, no USB touched.**
+- **Tests:** 57 Python unit tests pass; 20 simulated-device diagnostic
+  scenarios pass; payload test and bounds pass. New tests cover capabilities,
+  qualification reports, report path safety and expanded simulated USB devices.
+- **New UX:** panel has capability split, one-click qualification, recovery
+  instructions and a print stylesheet; visually tested in a cloud browser at
+  1024 px and 390 px (no page overflow, no JS errors; qualification button and
+  `/api/report` link verified). One-click utility: `bash
+  scripts/qualify-wimbledon.sh` (or `se2020-linux qualify`, panel button,
+  desktop entry). It writes `logs/qualify-*.txt` and `.json` with redacted
+  diagnostics and recovery steps.
+- **Live upstream re-check (2026-12-21):** Orchard tools v0.4.45 pin; D79 still
+  "Tested by: Nobody yet"; D431 page contradicts the A13 bring-up page's
+  "only N104"; Liter8 merged experimental tethered custom iOS 27.2.1 D79 port
+  (needs RP2350, loses SEP/passcode/Touch ID/Home button, build now unsigned);
+  signing is 27.3.1 (24C101) and 27.3 (24C69); no PC + USB-only A13 method.
+- **Not done / physical only:** see `docs/OUTSTANDING.md`. Live diagnostics,
+  DFU entry, trigger approval/run, RAM/disk/internal gates and any restore
+  remain phone tests on Wimblton. No gate was recorded; iOS was not touched;
+  no module was loaded; no payload was sent.
+- **Safety:** `launcher/gates.py` and `launcher/state.py` were not weakened.
+
+## 2026-12-22 (earlier session)
 
 ## Update 2026-12-22 (OS-independent objective)
 

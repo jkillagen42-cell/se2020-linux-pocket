@@ -236,5 +236,5 @@ All claims below were re-checked against primary upstream pages/APIs on
 - <https://github.com/34306/doublera1n>
 - <https://github.com/pwnerblu/surrealra1n/issues/226>
 - <https://github.com/OrchardLinux/tools/releases/tag/v0.4.45>
-- <https://raw.githubusercontent.com/OrchardLinux/orchard/main/docs/bring-up/a13.md>
-- <https://blog.elcomsoft.com/2026/07/a12-usbliter8-bootrom-sigpatches>
+- <https://raw.githubusercontent.com/OrchardLinux/orchard/main/docs/devices/d431.md>
+- <https://raw.githubusercontent.com/xanstomper/coreprobe/main/docs/PICOLESS-BFU.md>
