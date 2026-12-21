@@ -4,20 +4,41 @@
 
 Legend:
 
-- **HOST DEV COMPLETE** — implemented and checked on Wimbledon/Zorin only, with no phone involved.
+- **HOST DEV COMPLETE** — implemented and checked on the host only, with no phone involved.
 - **PHONE TEST REQUIRED** — cannot be completed without the physical iPhone SE 2020.
 - **DESTRUCTIVE — PHONE TEST REQUIRED** — erases iOS or storage and must not run until the preceding gates pass.
+- **EXPERIMENTAL** — implemented but not proven on hardware.
+- **UNAVAILABLE** — blocked by upstream or platform limits today.
 
-## Host development on Wimbledon
+## Work completed on 2026-12-21
+
+- Technical audit of the repository, Git history, `pc-trigger` sources, launcher, gates, recovery scripts and pinned inputs.
+- External research with source URLs and dates (`docs/RESEARCH.md`).
+- Read-only diagnostics module `launcher/diag.py`: distinguishes normal iOS mode, Recovery Mode, plain DFU and verified pwned DFU (`CPID:8030` + `PWND:[usbliter8]`); reports USB controller, device node permissions, tools, udev rules and build status; live `--watch`/`--wait-dfu` mode.
+- Unified graphical panel `launcher/panel.py` with all ten requested sections and clear status labels. Read-only toward the phone; no destructive action exists in the panel.
+- Documentation set: `AGENTS.md`, `HANDOVER.md`, `docs/RESEARCH.md`, `docs/COMPATIBILITY.md`, `docs/PC_ONLY_FEASIBILITY.md`, `docs/IOS_JAILBREAK.md`, plus updates to README, STATUS, RECOVERY, TESTING, NOTICE and `deps.lock`.
+- Unit tests: 27 Python tests pass; payload test (1136-byte shellcode, 148-byte handler, payload math, FNV-1a) passes; Python byte-compilation passes.
+
+**Environment limit for that session:** the session ran in a sandbox VM (Ubuntu 24.04.5, kernel `7.0.0-38-generic`, Cloud Hypervisor) with no `/sys/bus/usb`, no `/dev/bus/usb`, no `lsusb`, no `lspci` and no kernel headers. The physical iPhone was not visible there. Therefore:
+
+- **Live hardware diagnostics on Wimblton were NOT run.** They are built and tested against a fake sysfs tree only.
+- **The kernel module was NOT compiled** in that session (no headers). The payload test was compiled and run with gcc.
+- **No exploit payload was sent. No module was loaded. No USB controller was reset. iOS was not touched.**
+
+## Host development (host-only, no phone)
 
 | Area | State | Notes |
 | --- | --- | --- |
 | Repository scaffold, docs and packaging | HOST DEV COMPLETE | Source archive and checksums are produced on the host. |
-| Zorin 18.2 dependency setup | HOST DEV COMPLETE | `host/setup-wimbledon.sh`; no phone writes. |
-| PC-only xHCI trigger source and unit tests | HOST DEV COMPLETE | Compile/unit tests only. The module now selects the xHCI controller that owns the Apple DFU device (`05ac:1227`) instead of the first xHCI controller, supports 32/64-byte contexts, writes 64-bit xHCI registers high-dword first, and approximates the T8030 `reset_dma_buf` raw OUT step with a lone Data Stage TRB. The hardware trigger remains a phone test. |
-| Launcher menu and gating logic | HOST DEV COMPLETE | The install action refuses to run without recorded gate results. |
+| Zorin 18.2 dependency setup | HOST DEV COMPLETE | `host/setup-wimbledon.sh`; no phone writes. Not re-run in the 2026-12-21 sandbox. |
+| PC-only xHCI trigger source and unit tests | EXPERIMENTAL (host code) | Compiles only. The payload test passes. The module compile was not checked on 2026-12-21 (no headers in the sandbox). The xHCI transport is unverified on hardware; the lone Data Stage TRB for `reset_dma_buf` is an approximation. |
+| Launcher menu, gates and state file | HOST DEV COMPLETE | Unit-tested. The install action refuses to run without recorded gate results. |
+| Read-only diagnostics (`launcher/diag.py`) | HOST DEV COMPLETE | Unit-tested with a fake sysfs tree. Live run on Wimblton is the next step. |
+| Unified graphical panel (`launcher/panel.py`) | HOST DEV COMPLETE | Local web page; unit-tested state builder and sections. Not viewed in a browser during the session. |
+| Graphical DFU guide | HOST DEV COMPLETE | Unit-tested; live USB detection reads sysfs. |
 | XFCE + Onboard rootfs configuration | HOST DEV COMPLETE | Files are staged for installation; not yet tested on the phone. |
 | Recovery scripts and instructions | HOST DEV COMPLETE | Instructions only; restore/recovery is a phone test. |
+| Path B downgrade/jailbreak automation | UNAVAILABLE | Blocked: no jailbreak for iOS 26.5 on A13; the only downgrade needs RP2350 hardware and loses features. Research only. |
 
 ## Physical iPhone SE 2020 tests
 
@@ -50,9 +71,21 @@ These are non-destructive connection checks only. No boot gate is passed.
   `0000:03:00.0`, not to the first xHCI controller. This is why controller
   selection in `pc-trigger` was fixed before the first trigger attempt.
 
+## Development paths
+
+- **Path A (native Linux):** EXPERIMENTAL / AWAITING PHYSICAL TEST. Buildable
+  host code and Orchard D79 data exist. D79 has never booted Linux. The
+  PC-only trigger has no public verified success.
+- **Path B (retain iOS):** UNAVAILABLE on iOS 26.5 in place. The tethered
+  downgrade route is EXPERIMENTAL, requires an RP2350 board, and loses App
+  Store activation, Touch ID/passcode and the Home Button on D79.
+
 ## Current verdict
 
-**Not yet a proven working conversion.** Host-side development is in place and the phone is connected in normal iOS mode. The physical-phone boot column is still the gate. The erase step must stay blocked until the pwned-DFU, RAM and disk-file desktop gates are recorded as passed.
+**Not yet a proven working conversion.** Host-side development is in place and
+the phone was last seen connected in normal iOS mode. The physical-phone boot
+column is still the gate. The erase step must stay blocked until the pwned-DFU,
+RAM and disk-file desktop gates are recorded as passed.
 
 Record results with:
 

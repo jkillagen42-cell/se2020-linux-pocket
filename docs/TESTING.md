@@ -15,6 +15,7 @@ This runs:
 
 - unit tests for the T8030 payload math and payload sizes
 - unit tests for the launcher gate logic and state file
+- unit tests for the read-only diagnostics and panel state (`tests/unit/test_diag.py`)
 - a compile check for the PC trigger kernel module
 
 CI also runs shellcheck, Python byte-compilation and the release package
@@ -23,24 +24,50 @@ checksum check. `make test` itself does not run those.
 `make test` is allowed to pass without a phone. It does not prove pwned DFU,
 touch, Wi-Fi, storage or desktop behavior.
 
-## Physical-phone checks
-
-Run with the iPhone attached to Wimbledon:
+## Read-only live checks on Wimbledon (no exploit, no writes)
 
 ```sh
-make phone-test
+python3 launcher/diag.py                 # full report: port, mode, controller, tools
+python3 launcher/diag.py --device-only   # one line: mode and next step
+python3 launcher/diag.py --json --redact # machine-readable, serial removed
+python3 launcher/diag.py --build-check   # compile payload test + module, never load
+python3 launcher/diag.py --watch --wait-dfu   # live mode change monitor
+python3 launcher/diag.py --save-log      # redacted report under logs/
 ```
 
-To enter DFU mode for gate 1 without relying on automatic Recovery Mode, run
-`scripts/guide-dfu.sh`. It starts a graphical browser guide with a manual Start
-button, a 10-second preparation countdown, spoken instructions, audible beeps,
-a large countdown, a progress bar and a button diagram. The current action is
-green and the next action is yellow. It watches USB in real time, advances from
-the screen-black stage on a USB change (with a 10 s safety fallback), and stops
-when `05ac:1227` is confirmed. It does not use `ideviceenterrecovery`, because
-iOS 26.5 refused it. It writes nothing to the phone.
+Modes from `diag.py`: `normal` (05ac:12a8), `recovery` (05ac:1281), `dfu`
+(05ac:1227 without a valid PWND tag), `pwned_dfu` (05ac:1227 with `CPID:8030`
+and `PWND:[usbliter8]`), `none`, `other_apple`. A pwned result counts as observed
+only after `diag.py` or `lsusb -v -d 05ac:1227` shows both tags.
 
-This runs the interactive gates in order:
+`python3 launcher/diag.py --watch --wait-dfu` exits 0 when the phone reaches
+plain or pwned DFU. It prints a line for every mode change.
+
+## Graphical panel and guide
+
+```sh
+se2020-linux panel    # unified local web page, read-only toward the phone
+se2020-linux guide    # existing graphical DFU guide with countdown
+```
+
+The panel shows device information, host compatibility, DFU assistance, PC-only
+exploit research and readiness, native Linux development, iOS downgrade and
+jailbreak research, backup and recovery, hardware qualification, diagnostic logs
+and project status. It has no destructive action.
+
+## Physical-phone checks
+
+### A graphical DFU guide
+
+`scripts/guide-dfu.sh` opens a local web page with a manual Start button, a
+10-second preparation countdown, spoken instructions, audible beeps, a large
+countdown, a progress bar and a button diagram. The current action is green and
+the next action is yellow. It watches USB in real time, advances from the
+screen-black stage on a USB change (with a 10 s safety fallback), and stops when
+`05ac:1227` is confirmed. It does not use `ideviceenterrecovery`, because iOS
+26.5 refused it. It writes nothing to the phone. It does not run the exploit.
+
+### B gated boot tests
 
 1. `pwned-dfu` — the USB serial shows `CPID:8030 ... PWND:[usbliter8]`.
 2. `ram-touch` — `/dev/input/event*` touches are observed.
@@ -62,7 +89,8 @@ passes.
 Only use the words **completed development** for host-side code that has passed
 its unit/compile checks. A phone-side hardware step is **PHONE TEST REQUIRED**
 until its observation is recorded here. Never describe CI output as a hardware
-test; GitHub's runner has no iPhone attached.
+test; GitHub's runner has no iPhone attached. Also used: `EXPERIMENTAL`,
+`UNAVAILABLE`, `REQUIRES RP2350 HARDWARE`, `VERIFIED`.
 
 ## Recording a result
 

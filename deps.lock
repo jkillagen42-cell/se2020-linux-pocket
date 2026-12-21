@@ -36,6 +36,23 @@ source_url = "https://github.com/JoshAtticus/usbliter8/tree/479dbbf4ad80e4a454e0
 rp2350_release = "https://github.com/JoshAtticus/usbliter8/releases/tag/rp2350"
 note = "Reference for the T8030 payload and producer/consumer protocol. The PC trigger is our own xHCI implementation."
 
+# Research references checked on 2026-12-21. Not downloaded or executed by this
+# repository. Details and caveats are in docs/RESEARCH.md.
+[research_references_2026_12_21]
+legacy_ios_kit = "https://github.com/LukeZGD/Legacy-iOS-Kit (GPL-3.0; release Latest-v26.12.32, 2026-12-17)"
+legacy_ios_kit_a12_a13_wiki = "https://github.com/LukeZGD/Legacy-iOS-Kit/wiki/A12-A13-Tethered (iPhone SE 2020; iOS 13.4-16.6.1; needs RP2350 board)"
+legacy_ios_kit_usbliter8_wiki = "https://github.com/LukeZGD/Legacy-iOS-Kit/wiki/usbliter8"
+untethered_a12_a13 = "https://github.com/tnix100/untethered-a12-a13-surrealra1n (Apache-2.0; EXTREMELY EXPERIMENTAL; iOS 13.4-15.x; no D79 test)"
+orchard_d79 = "https://github.com/OrchardLinux/orchard/blob/main/docs/devices/d79.md (installs: yes; tested by: none)"
+orchard_a13_bringup = "https://github.com/OrchardLinux/orchard/blob/main/docs/bring-up/a13.md (state 2026-12-15: only N104 booted; D79 never booted)"
+dopamine = "https://github.com/opa334/Dopamine (MIT; latest 3.0.13, 2026-11-03; A13 up to iOS 26.0.1 and 26.1 betas; not 26.5)"
+trollstore = "https://github.com/opa334/TrollStore (latest 2.1.1; iOS up to 17.0 only)"
+taurine = "https://github.com/Odyssey-Team/Taurine (latest 1.1.7-3; iOS 14.0-14.8.1 only)"
+amethyst = "https://github.com/staturnzz/amethyst (MIT; latest v1.1, 2026-10-12; iOS 12.0-13.7)"
+project_sandcastle = "https://github.com/corellium/projectsandcastle (GPL-2.0; last activity 2020; no A12/A13 support)"
+ipsw_signing = "https://ipsw.me/iPhone12,8 (checked 2026-12-21: signed iOS 27.3 24C69 and 27.2.1 24B156; 26.5 unsigned)"
+xhci_asm1142 = "PCI 1b21:1242, driven by xhci-pci, XHCI_NO_64BIT_SUPPORT quirk; host-only controller"
+
 [alpine_packages_checked_on_edge_aarch64]
 xfce4 = "4.20-r0"
 onboard = "1.4.4.6-r0"

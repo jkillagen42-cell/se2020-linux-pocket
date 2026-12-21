@@ -1,0 +1,78 @@
+# AGENTS.md — rules for automated agents
+
+Read this before changing anything in this repository.
+
+## What this project is
+
+Two separate paths for an iPhone SE 2020 (`iPhone12,8`, D79, A13/T8030):
+
+- **Path A** — native Linux (Orchard + Alpine + XFCE + Onboard). Documented in
+  `docs/BOOT_CHAIN.md`, `docs/PC_ONLY_FEASIBILITY.md`.
+- **Path B** — retain iOS, downgrade and jailbreak research. Documented in
+  `docs/IOS_JAILBREAK.md`, `docs/RESEARCH.md`.
+
+Both prioritise a PC-only solution with no extra purchased hardware.
+
+## Hard rules
+
+1. **Do not erase, restore, downgrade, jailbreak, flash or modify the physical
+   iPhone without the user's explicit approval.** Reading sysfs is allowed.
+2. **Do not load experimental kernel modules, reset USB controllers or transmit
+   exploit payloads without presenting the risks and getting approval.**
+3. **Do not bypass Activation Lock, iCloud lock or ownership protections.**
+4. **Do not weaken safety gates** in `launcher/gates.py` or `launcher/state.py`
+   to make tests pass. A pass still needs every prerequisite gate to have passed.
+5. **Do not fabricate hardware results.** Unit tests, a fake sysfs tree, CI and
+   a `lsusb` listing in iOS mode do not prove pwned DFU, touch, Wi-Fi, storage or
+   desktop behaviour. Only a recorded observation counts.
+6. Store the phone serial and ECID privately; redact them from logs. Diagnostics
+   saved by the tools are redacted by default.
+7. Do not commit Apple firmware, IPSW files or large caches. `state/`, `logs/`,
+   `dist/`, `build/`, `*.ko`, `*.o` are ignored.
+8. Do not claim a public PC-only `usbliter8` success exists. None is known.
+
+## Status labels
+
+Use these words exactly:
+
+- `VERIFIED` — proven by a recorded observation (only "leave iOS untouched" is
+  fully verified today).
+- `HOST DEV COMPLETE` — implemented and checked on the host only.
+- `EXPERIMENTAL` — implemented, not proven on hardware.
+- `AWAITING PHYSICAL TEST` / `PHONE TEST REQUIRED` — needs the phone.
+- `UNAVAILABLE` — blocked today by upstream or platform limits.
+- `REQUIRES RP2350 HARDWARE` — the verified third-party route needs an RP2350.
+
+## Layout and commands
+
+- `launcher/gates.py` — gate definitions, install blockers. Do not edit without
+  a strong reason, and keep all tests passing.
+- `launcher/state.py` — results file `state/results.json` (gitignored).
+- `launcher/se2020.py` — terminal menu and CLI (`menu`, `status`, `record`,
+  `require-install`, `require-gate`, `next`, `doctor`, `diag`, `panel`, `guide`,
+  `research`, `clear-state`).
+- `launcher/diag.py` — read-only sysfs/tool diagnostics. Keep it read-only.
+- `launcher/panel.py` — local web panel. Keep it read-only toward the phone; no
+  destructive action may be added.
+- `launcher/research.py` — researched facts with sources. Update only from
+  sources with a date.
+- `pc-trigger/` — kernel module and payload test. Never auto-load it.
+- `scripts/`, `host/` — shell scripts; CI runs `shellcheck -x -S error`.
+- `rootfs/` — phone desktop configuration, installed only over `orchard push`.
+
+Checks:
+
+```sh
+python3 -m unittest discover -s tests/unit -v
+make -C pc-trigger test          # needs kernel headers; compile + payload test
+python3 -m py_compile launcher/*.py scripts/dfu-guide.py
+bash scripts/package-release.sh && (cd dist && sha256sum -c *.sha256)
+python3 launcher/diag.py --device-only   # safe live check on Wimblton
+```
+
+## Upstream pins
+
+`deps.lock` holds the pins. When you change a pin, update `NOTICE`,
+`docs/RESEARCH.md` and the tests that depend on it. `usbliter8` has no
+confirmed licence after the upstream repository removal; do not relicense
+copied upstream source.

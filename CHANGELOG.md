@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Add `launcher/diag.py`: read-only USB/host diagnostics that separate normal iOS
+  mode, Recovery Mode, plain DFU and verified pwned DFU (`CPID:8030` +
+  `PWND:[usbliter8]`), list xHCI controllers and quirks, check tools and udev
+  rules, watch USB changes, and save redacted reports. Never sends USB requests.
+- Add `launcher/panel.py`: unified graphical panel (local web page) with device
+  information, host compatibility, DFU assistance, PC-only exploit readiness,
+  native Linux development, iOS downgrade/jailbreak research, backup/recovery,
+  hardware qualification, diagnostic logs and project status. Read-only toward
+  the phone; has no destructive action.
+- Add `launcher/research.py` and `docs/RESEARCH.md`, `docs/COMPATIBILITY.md`,
+  `docs/PC_ONLY_FEASIBILITY.md`, `docs/IOS_JAILBREAK.md`, `AGENTS.md`,
+  `HANDOVER.md` with dated sources and current upstream state.
+- Extend `launcher/se2020.py` with `diag`, `panel`, `guide` and `research`
+  commands and menu entries 12–16.
+- Add `tests/unit/test_diag.py` (fake sysfs tree; 10 tests).
+- Desktop entry now opens the panel; a separate entry keeps the terminal menu.
+- No phone gate was changed or recorded; no hardware result is claimed.
+
 - Initial host-side scaffold for the iPhone SE 2020 (D79/A13) Linux pocket computer.
 - Added the Wimbledon/Zorin setup and dependency lock.
 - Added the PC-only xHCI/usbliter8 T8030 trigger source and host unit tests.
