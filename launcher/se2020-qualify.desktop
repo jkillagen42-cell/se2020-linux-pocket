@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=iPhone SE 2020 Qualification (read-only)
+Comment=One-click read-only host and phone qualification with recovery report
+Exec=se2020-linux qualify
+Icon=utilities-system-monitor
+Terminal=true
+Categories=Development;Utility;

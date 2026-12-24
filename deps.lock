@@ -7,14 +7,26 @@ expected_kernel_series = "7.0"
 expected_device = "iPhone12,8 (D79, A13/T8030)"
 
 [orchard_tools]
-version = "v0.4.30"
-install_script_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.30/install.sh"
+# Checked on 2026-12-21: v0.4.45 was published 2026-12-21T18:56:03Z.
+version = "v0.4.45"
+install_script_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.45/install.sh"
 install_script_sha256 = "eec2b0c64659af3c3b1bf15e64a9c813d1f37827ad911c34145ebc84b2e5ca5a"
-linux_x86_64_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.30/orchard-linux-x86_64"
-linux_x86_64_sha256 = "85c290e09d07c4609a45d54c83677b0d963ba7c35a3f8752fa151a023b5d2cec"
-linux_aarch64_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.30/orchard-linux-aarch64"
-linux_aarch64_sha256 = "c9c2c8dbe792840e8a98a2057050f706ee2e48c1b2703c8e561417611c94ad70"
+linux_x86_64_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.45/orchard-linux-x86_64"
+linux_x86_64_sha256 = "4c57817cb571bd9d7b1083f86f90577e54e65042fedff7689bfa40705c1dde2c"
+linux_aarch64_url = "https://github.com/OrchardLinux/tools/releases/download/v0.4.45/orchard-linux-aarch64"
+linux_aarch64_sha256 = "9ce94e1dd47c4c385e2d8321451abe2157248f95db9484cf889df6ee7b26bbdb"
 license = "GPL-2.0-or-later"
+
+# Rootless isolated kernel build environment. Checked on 2026-12-21.
+# scripts/kernel-build-env.sh downloads these packages, verifies the SHA-256
+# and extracts them under build/kernel-env/. No root or apt is required.
+[ubuntu_kernel_headers_7_0_0_38]
+release = "7.0.0-38-generic"
+version = "7.0.0-38.38~24.04.4"
+base_url = "http://archive.ubuntu.com/ubuntu"
+pool_path = "pool/main/l/linux-hwe-7.0"
+package_1 = "linux-hwe-7.0-headers-7.0.0-38_7.0.0-38.38~24.04.4_all.deb 8806dc00159307a485e7608ed52cc2482b0cdb6211550f55354586afef5e7e5e"
+package_2 = "linux-headers-7.0.0-38-generic_7.0.0-38.38~24.04.4_amd64.deb 44e6fa84a94dc7f8efbb85d48822a0030bd1e0e20f3696924f4d86834239931f"
 
 [orchard]
 release_reference = "v0.4.5"
@@ -35,6 +47,48 @@ source_commit = "479dbbf4ad80e4a454e0779d1b4d1ec5eb0d7bd5"
 source_url = "https://github.com/JoshAtticus/usbliter8/tree/479dbbf4ad80e4a454e0779d1b4d1ec5eb0d7bd5"
 rp2350_release = "https://github.com/JoshAtticus/usbliter8/releases/tag/rp2350"
 note = "Reference for the T8030 payload and producer/consumer protocol. The PC trigger is our own xHCI implementation."
+
+# Additional OS survey references checked on 2026-12-22. See docs/OS_OPTIONS.md.
+[research_references_2026_12_21_live_recheck]
+# Re-checked live on 2026-12-21 (see docs/RESEARCH.md).
+orchard_tools_v0_4_45 = "https://github.com/OrchardLinux/tools/releases/tag/v0.4.45 (published 2026-12-21T18:56:03Z; install.sh unchanged, binary hashes updated in deps.lock)"
+orchard_d431_tested = "https://raw.githubusercontent.com/OrchardLinux/orchard/main/docs/devices/d431.md (records live backlight/battery tests; contradicts the A13 bring-up page statement that only N104 has started; D79 remains untested)"
+liter8_d79_pr46 = "https://github.com/Xplo8E/Liter8/pull/46 (merged 2026-12-21T20:29:18Z; experimental tethered custom iOS 27.2.1 24B156 on D79 with RP2350; SEP/passcode/Touch ID/Home button unavailable)"
+liter8_d79_run = "https://raw.githubusercontent.com/Xplo8E/Liter8/main/docs/runs/IOS_27_2_24B156_D79AP_SE2020.md"
+doublera1n = "https://github.com/34306/doublera1n (lists D79 as a target; README says only iPhone 11 Pro on iOS 27.2 has booted; needs RP2350)"
+surrealra1n_issue_226 = "https://github.com/pwnerblu/surrealra1n/issues/226 (open A12/A13 tether failure reports on 2026-12-21)"
+usbliter8_mechanism = "https://github.com/Elcomsoft/usbliter8 + https://blog.elcomsoft.com/2026/07/a12-usbliter8-bootrom-sigpatches (runs on a PC: NO; runs with a USB controller: NO; needs custom USB bit-banging on RP2350)"
+igeneric_picoless_research = "https://github.com/xanstomper/coreprobe/blob/main/docs/PICOLESS-BFU.md (only speculative host-reachable DFU bug research; nothing found)"
+ipsw_signing_2026_12_21_live = "https://api.ipsw.me/v4/device/iPhone12,8?type=ipsw (signed: 27.3.1 24C101, 27.3 24C69; 27.2.1 24B156 and all 26.x unsigned)"
+
+[research_references_2026_12_22]
+orchard_d79_page = "https://orchardlinux.org/devices/iphone-se-2020/ (should install, untested; nobody has tried it; GPU/sound/mic/camera/charging/rotation not yet)"
+orchard_routes = "https://raw.githubusercontent.com/OrchardLinux/orchard/main/routes.toml (t8030 access routes: amethyst iOS 12.0-13.7, dopamine iOS 15.0-18.7.1 and 26.0-26.0.1; iOS 26.5 not covered)"
+omarchy_a = "https://github.com/OrchardLinux/omarchy-a (0.6.2, 2026-12-14; dev-20261218.1615; confirmed installs A7-A12, not A13)"
+nura_rename = "https://postmarketos.org/blog/2026/09/27/nura-rename/"
+nura_iphone11 = "https://wiki.nura.eco/wiki/Apple_iPhone_11_(apple-n104) (testing; no D79 page; needs RP2350)"
+ubuntu_touch = "https://ubports.com/switch-to-ubuntu-touch (cannot install on iPhone)"
+project_sandcastle_status = "https://projectsandcastle.org/status (iPhone 7/7+/iPod touch 7G only)"
+hoolock_linux = "https://theapplewiki.com/wiki/Hoolock_Linux (A7-A11 and T2 only; A13 only in forks)"
+usbliter8_arctic = "https://github.com/kaffeindecaf/usbliter8-arctic (MIT; lists d79ap; verified offsets only for iPhone 11/11 Pro; tethered; RP2350)"
+ipsw_signing_2026_12_22 = "https://api.ipsw.me/v4/device/iPhone12,8?type=ipsw (iOS 27.3.1 24C101 signed 2026-12-21; iOS 27.3 24C69; all 26.x unsigned)"
+
+# Research references checked on 2026-12-21. Not downloaded or executed by this
+# repository. Details and caveats are in docs/RESEARCH.md.
+[research_references_2026_12_21]
+legacy_ios_kit = "https://github.com/LukeZGD/Legacy-iOS-Kit (GPL-3.0; release Latest-v26.12.32, 2026-12-17)"
+legacy_ios_kit_a12_a13_wiki = "https://github.com/LukeZGD/Legacy-iOS-Kit/wiki/A12-A13-Tethered (iPhone SE 2020; iOS 13.4-16.6.1; needs RP2350 board)"
+legacy_ios_kit_usbliter8_wiki = "https://github.com/LukeZGD/Legacy-iOS-Kit/wiki/usbliter8"
+untethered_a12_a13 = "https://github.com/tnix100/untethered-a12-a13-surrealra1n (Apache-2.0; EXTREMELY EXPERIMENTAL; iOS 13.4-15.x; no D79 test)"
+orchard_d79 = "https://github.com/OrchardLinux/orchard/blob/main/docs/devices/d79.md (installs: yes; tested by: none)"
+orchard_a13_bringup = "https://github.com/OrchardLinux/orchard/blob/main/docs/bring-up/a13.md (state 2026-12-15: only N104 booted; D79 never booted)"
+dopamine = "https://github.com/opa334/Dopamine (MIT; latest 3.0.13, 2026-11-03; A13 up to iOS 26.0.1 and 26.1 betas; not 26.5)"
+trollstore = "https://github.com/opa334/TrollStore (latest 2.1.1; iOS up to 17.0 only)"
+taurine = "https://github.com/Odyssey-Team/Taurine (latest 1.1.7-3; iOS 14.0-14.8.1 only)"
+amethyst = "https://github.com/staturnzz/amethyst (MIT; latest v1.1, 2026-10-12; iOS 12.0-13.7)"
+project_sandcastle = "https://github.com/corellium/projectsandcastle (GPL-2.0; last activity 2020; no A12/A13 support)"
+ipsw_signing = "https://ipsw.me/iPhone12,8 (checked 2026-12-21: signed iOS 27.3 24C69 and 27.2.1 24B156; 26.5 unsigned)"
+xhci_asm1142 = "PCI 1b21:1242, driven by xhci-pci, XHCI_NO_64BIT_SUPPORT quirk; host-only controller"
 
 [alpine_packages_checked_on_edge_aarch64]
 xfce4 = "4.20-r0"

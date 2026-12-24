@@ -90,6 +90,14 @@ iPhone SE 2020 Linux pocket computer — Wimbledon
  9  Record a phone test result
 10  Recovery menu
 11  Show status
+12  Device and host diagnostics (read-only)
+13  Watch USB mode until DFU is detected (read-only)
+14  Open the graphical project panel (local web page)
+15  Open the graphical DFU guide (local web page)
+16  Research and feasibility summary (Paths A and B)
+17  Operating-system options and evidence ranking
+18  Capability split: verified versus experimental
+19  One-click read-only qualification and recovery report
  0  Quit
 
 Items marked (phone) require the physical iPhone SE 2020.
@@ -120,6 +128,39 @@ def record_interactive() -> None:
         print(f"Record rejected: {exc}", file=sys.stderr)
         return
     print(f"Recorded {name}: {status}")
+
+
+def show_research() -> None:
+    import research
+
+    for group in (research.PATH_A, research.PATH_B):
+        print(f"\n{group['title']} [{group['status']}]")
+        print("  " + group["summary"])
+        for item in group["items"]:
+            print(f"  - {item['name']}: {item['status']}")
+    print("\nPC-only trigger:", research.PC_ONLY_FEASIBILITY["status"])
+    print("Full sources: docs/RESEARCH.md")
+
+
+def show_options() -> None:
+    import options
+
+    print(options.summary_text())
+
+
+def show_capabilities() -> None:
+    import capabilities
+
+    print(capabilities.summary_text(), end="")
+
+
+def show_qualify() -> None:
+    import qualify
+
+    result = qualify.run_qualification()
+    print(result["text"], end="")
+    if result.get("path"):
+        print(f"\nSaved: {result['path']} and {result['json_path']}")
 
 
 def recovery_menu() -> None:
@@ -175,6 +216,22 @@ def menu() -> int:
             recovery_menu()
         elif choice == "11":
             show_status()
+        elif choice == "12":
+            _run("launcher/diag.py")
+        elif choice == "13":
+            _run("launcher/diag.py", ["--watch", "--wait-dfu"])
+        elif choice == "14":
+            _run("launcher/panel.py")
+        elif choice == "15":
+            _run("scripts/guide-dfu.sh")
+        elif choice == "16":
+            show_research()
+        elif choice == "17":
+            show_options()
+        elif choice == "18":
+            show_capabilities()
+        elif choice == "19":
+            show_qualify()
         else:
             print("Unknown choice.")
 
@@ -199,6 +256,26 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("next", help="show the next phone gate")
     sub.add_parser("doctor", help="run the Wimbledon host doctor")
     sub.add_parser("clear-state", help="clear recorded phone results")
+    diag_cmd = sub.add_parser("diag", help="read-only device and host diagnostics")
+    diag_cmd.add_argument("--json", action="store_true")
+    diag_cmd.add_argument("--device-only", action="store_true")
+    diag_cmd.add_argument("--redact", action="store_true")
+    diag_cmd.add_argument("--build-check", action="store_true")
+    diag_cmd.add_argument("--self-test", action="store_true")
+    diag_cmd.add_argument("--watch", action="store_true")
+    diag_cmd.add_argument("--wait-dfu", action="store_true")
+    diag_cmd.add_argument("--watch-seconds", type=float, default=None)
+    diag_cmd.add_argument("--save-log", nargs="?", const="auto", default=None)
+    sub.add_parser("panel", help="open the unified graphical project panel")
+    sub.add_parser("guide", help="open the graphical DFU guide")
+    sub.add_parser("research", help="show research status for both paths")
+    sub.add_parser("options", help="show operating-system options ranked by evidence")
+    sub.add_parser("capabilities", help="show physically verified versus experimental capabilities")
+    qualify_cmd = sub.add_parser("qualify", help="one-click read-only qualification and recovery report")
+    qualify_cmd.add_argument("--no-save", action="store_true")
+    qualify_cmd.add_argument("--no-build", action="store_true")
+    qualify_cmd.add_argument("--no-doctor", action="store_true")
+    qualify_cmd.add_argument("--json", action="store_true")
     return parser
 
 
@@ -251,6 +328,39 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "doctor":
         return _run("host/doctor.sh")
+    if args.command == "diag":
+        import diag as diag_mod
+
+        forwarded: list[str] = []
+        for flag in ("json", "device_only", "redact", "build_check", "self_test", "watch", "wait_dfu"):
+            if getattr(args, flag, False):
+                forwarded.append("--" + flag.replace("_", "-"))
+        if args.watch_seconds is not None:
+            forwarded += ["--watch-seconds", str(args.watch_seconds)]
+        if args.save_log is not None:
+            forwarded += ["--save-log", args.save_log]
+        return diag_mod.main(forwarded)
+    if args.command == "panel":
+        return _run("launcher/panel.py")
+    if args.command == "guide":
+        return _run("scripts/guide-dfu.sh")
+    if args.command == "research":
+        show_research()
+        return 0
+    if args.command == "options":
+        show_options()
+        return 0
+    if args.command == "capabilities":
+        show_capabilities()
+        return 0
+    if args.command == "qualify":
+        import qualify
+
+        forwarded = []
+        for flag in ("no_save", "no_build", "no_doctor", "json"):
+            if getattr(args, flag, False):
+                forwarded.append("--" + flag.replace("_", "-"))
+        return qualify.main(forwarded)
     if args.command == "clear-state":
         from state import clear
         clear(ROOT)

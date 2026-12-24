@@ -17,10 +17,21 @@ RP2350 board.
 - `t8030_payloads.h`: the T8030 shellcode and request handler bootstrap data
   used by the sequence.
 
+## Build it without loading
+
+Isolated rootless build with pinned Ubuntu 7.0.0-38 headers (never loads):
+
+```sh
+bash scripts/kernel-build-env.sh --build     # or: make module-check
+make -C pc-trigger test-payload              # payload math and buffer bounds
+```
+
+See `docs/MODULE_AUDIT.md` for the 2026-12-21 compile evidence and audit findings.
+
 ## Test it without erasing anything
 
-The phone must be in **DFU mode** and attached by USB to Wimbledon. Build and
-load the module:
+The phone must be in **DFU mode** and attached by USB to Wimbledon. Do not load
+the module without explicit approval. Build and load:
 
 ```sh
 make -C pc-trigger
@@ -43,9 +54,11 @@ it on exit; it never writes to flash.
 - `mode=2`: diagnostic only: address the device and report the selected port
   and speed; send no short setup.
 
-Result values are `1` (pwned), `2` (already pwned), `0` (not pwned) and negative
-errors. The pwned verification in this first build is based on the controller's
-completion; the launcher also checks `lsusb`/`orchard devices` after rebinding.
+Result values are `1` (sequence sent — verify `PWND:[usbliter8]` separately with
+`lsusb`), `3` (address-only diagnostic), `0` (not run) and negative errors.
+`2` is reserved; the module does not set it today. The pwned-DFU verification is
+external: `scripts/pwn.sh` checks `lsusb -v -d 05ac:1227` for `CPID:8030` and
+`PWND:[usbliter8]` after rebinding before it records the gate.
 
 This is **experimental**. An xHCI host controller generates USB tokens itself;
 unlike the RP2350 PIO implementation it cannot freely send every raw token that

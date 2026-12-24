@@ -25,6 +25,21 @@ following open-source work; each project keeps its own license and copyright.
 - **Onboard** — on-screen keyboard, GPL-3.0-only.
 - **libimobiledevice / idevicerestore** — LGPL/GPL component licenses as stated
   upstream. Used by the recovery scripts, not linked into the kernel trigger.
+- **Legacy-iOS-Kit** — LukeZGD/Legacy-iOS-Kit, GPL-3.0. Referenced only for
+  research on the tethered A12/A13 downgrade route; no code is copied.
+- **untethered-a12-a13-surrealra1n** — tnix100, Apache-2.0 (fork of
+  pwnerblu/surrealra1n). Referenced only for research; no code is copied.
+- **Dopamine** (MIT), **TrollStore**, **Taurine**, **Amethyst** (MIT) —
+  jailbreak projects referenced only for research; none is bundled or driven by
+  this repository.
+- **Project Sandcastle** — corellium/projectsandcastle, GPL-2.0. Referenced for
+  historical context; no A13 support and no code copied.
+- **Liter8** (Xplo8E/Liter8) and **doublera1n** (34306/doublera1n) —
+  referenced only for research on the experimental D79 tethered custom iOS
+  route; no code is copied and no build is produced or driven by this
+  repository.
+- **Elcomsoft / coreprobe / Nura / UBports / Hoolock** — referenced research
+  pages only; no code is copied.
 
 This project is not affiliated with Apple. iPhone, iOS, Lightning and Apple are
 trademarks of Apple Inc. No Apple firmware or IPSW is committed here.
@@ -37,3 +52,9 @@ The principal references are:
 - <https://github.com/rzxvx/Project-Cascadia>
 - <https://github.com/JoshAtticus/usbliter8>
 - <https://github.com/AsahiLinux/m1n1>
+- <https://github.com/LukeZGD/Legacy-iOS-Kit>
+- <https://github.com/tnix100/untethered-a12-a13-surrealra1n>
+- <https://github.com/opa334/Dopamine>
+- <https://github.com/Xplo8E/Liter8>
+- <https://github.com/34306/doublera1n>
+- <https://ios.cfw.guide/>
