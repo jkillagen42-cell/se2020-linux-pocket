@@ -1,5 +1,7 @@
 # Outstanding tasks — physical hardware only
 
+Updated 2026-12-24. A follow-up session attempted the live qualification but ran on a Cloud Hypervisor VM (`ox58i08lkd`), not physical Wimblton: no USB bus, no `/sys/bus/usb`, no `/dev/bus/usb`, no `lsusb`/`ideviceinfo`/`orchard` and no kernel headers. `launcher/diag.py --device-only` and `scripts/qualify-wimbledon.sh --no-build` reported no Apple USB device, and 20/20 simulated self-tests passed. No module was loaded, no payload was sent and no gate was recorded. Every item below is still open and still needs the physical Wimblton host.
+
 Updated 2026-12-21. Every cloud-compatible task in the current request is done.
 The items below genuinely need the physical iPhone SE 2020 plus Wimblton and a
 USB cable. None of them can be completed from a cloud VM, and no cloud test,

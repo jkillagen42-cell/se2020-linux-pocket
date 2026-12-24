@@ -10,6 +10,15 @@ Legend:
 - **EXPERIMENTAL** — implemented but not proven on hardware.
 - **UNAVAILABLE** — blocked by upstream or platform limits today.
 
+## Session on 2026-12-24 (cloud VM, not physical Wimblton)
+
+- **Physical-host check failed:** this session ran on a Cloud Hypervisor VM (`hostname ox58i08lkd`, `sys_vendor Cloud Hypervisor`, Ubuntu 24.04.5, kernel `7.0.0-38-generic`). It is **not** physical Wimblton. There is no `/sys/bus/usb`, no `/dev/bus/usb`, no `lsusb`, `lspci`, `ideviceinfo`, `idevicepair`, `orchard` or kernel headers, and `sudo` is blocked by `no_new_privs`. This is a container, not the Zorin host.
+- **Hardware qualification run (read-only):** `python3 launcher/diag.py --device-only` reported `none: No Apple USB device`. `bash scripts/qualify-wimbledon.sh --no-build` confirmed `USB sysfs visible: no`, no xHCI controller and no iPhone. The redacted report is saved at `logs/qualify-20261224-062816.txt` and `.json` (gitignored).
+- **No connected iPhone was identified**, because no USB bus exists in this environment. The last physical observation remains the 2026-12-19 record: `iPhone12,8`, iOS 26.5 build 23F77, `05ac:12a8` on Wimblton controller `0000:03:00.0`.
+- **Safe checks that did run:** 20/20 simulated USB/device self-tests passed; host doctor reported the VM tool and header gaps; OS ranking is unchanged (only leaving iOS 26.5 untouched is VERIFIED).
+- **Safety:** no module was loaded, no USB reset was sent, no exploit payload was sent, no phone storage was written, no phone gate was recorded, and `launcher/gates.py` and `launcher/state.py` were unchanged. The local branch was fast-forwarded to PR #1 head `e697c404` with no local work lost.
+- **Remaining blocker:** the live qualification, iPhone identification, DFU entry, trigger approval, RAM/disk/internal gates and restore still need the physical iPhone attached to Wimblton. See `docs/OUTSTANDING.md`.
+
 ## Work completed on 2026-12-21 (cloud session: kernel build, tests, qualification, GUI, live re-check)
 
 - **Isolated kernel build environment:** `scripts/kernel-build-env.sh` (rootless) downloads the pinned Ubuntu `7.0.0-38-generic` headers packages from `deps.lock`, verifies both SHA-256 digests and extracts them under `build/kernel-env/`. It never uses `apt`, `sudo` or `/lib/modules`.

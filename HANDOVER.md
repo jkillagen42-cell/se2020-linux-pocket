@@ -1,4 +1,13 @@
-# Handover — updated 2026-12-21 (cloud session) and 2026-12-22 (earlier notes)
+# Handover — updated 2026-12-24 (cloud VM check), 2026-12-21 (cloud session) and 2026-12-22 (earlier notes)
+
+## Update 2026-12-24 — physical Wimblton check failed; no phone visible
+
+- The requested physical Wimblton check was performed first. Result: **this is not physical Wimblton**. The environment is a Cloud Hypervisor VM (`hostname ox58i08lkd`, `sys_vendor Cloud Hypervisor`, Ubuntu 24.04.5, kernel `7.0.0-38-generic`) in a container. `/sys/bus/usb` and `/dev/bus/usb` do not exist; `lsusb`, `lspci`, `ideviceinfo`, `idevicepair`, `orchard` and kernel headers are absent; `sudo` is blocked by `no_new_privs`.
+- `python3 launcher/diag.py --device-only` returned `No Apple USB device`. `bash scripts/qualify-wimbledon.sh --no-build` reported `USB sysfs visible: no`, no xHCI controller and 20/20 simulated self-tests passed. No iPhone could be identified because no USB bus is visible. The report is under `logs/qualify-20261224-062816.{txt,json}` (gitignored).
+- No module was loaded, no USB controller was reset, no exploit payload was sent, no phone storage was written and no gate was recorded. Safety gates were not edited.
+- The local work was preserved: the current branch was fast-forwarded to PR #1 head `e697c404` (commit `e697c404ef4a2a6eca90ad38fc4340a0925c1c4e` on branch `freebuff/54f6348c2fe23fe2a34facdb`).
+- **Still blocked on physical Wimblton:** live qualification with the iPhone attached, exact model/iOS confirmation via `ideviceinfo`, backup, signed IPSW lookup, DFU entry, PC-only trigger approval/run, RAM/disk-file desktop and internal-install gates. Every cloud task in the prior requests is already done; do not repeat it.
+- **PC-only priority remains:** stock iOS 26.5 is the only verified working OS; Orchard Minimal Alpine is the best PC-adjacent native Linux candidate to test but D79 has never booted Linux and Orchard's access routes do not cover iOS 26.5. No public verified PC-only A13 trigger exists.
 
 ## Update 2026-12-21 — kernel build, audit, tests, qualification, GUI, live re-check
 
